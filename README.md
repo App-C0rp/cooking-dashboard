@@ -20,4 +20,7 @@ docker exec -it cooking-app php artisan test
 The API answers on http://localhost:8100 and MySQL on port 3310 (`DOCKER_APP_PORT`, `DOCKER_DB_PORT` in the root `.env`).
 `DB_DATABASE` and `DB_PASSWORD` must match in both `.env` files.
 
+The Filament dashboard is at http://localhost:8100/admin. Create a user for it with
+`docker exec -it cooking-app php artisan make:filament-user`.
+
 Conventions live in [`CLAUDE.md`](CLAUDE.md).

@@ -1,0 +1,163 @@
+name: Cooking Dashboard - CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: cooking-dashboard-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: src
+
+env:
+  PHP_VERSION: "8.5"
+  PHP_EXTENSIONS: mbstring, pdo_mysql, pdo_sqlite, zip, exif, pcntl, bcmath, intl, gd
+
+jobs:
+  build:
+    name: 📦 Build — Install dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('src/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+
+      # One tarball instead of thousands of files: upload-artifact is slow per file.
+      - name: Pack build
+        run: tar -cf ../build.tar vendor bootstrap/cache public/css public/js public/fonts
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-build
+          path: build.tar
+          retention-days: 1
+
+  lint:
+    name: 🧹 Lint — Pint
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backend-build
+
+      - name: Unpack build
+        run: tar -xf ../build.tar
+
+      - name: Run Pint
+        run: composer run-script lint
+
+  tests:
+    name: 🧪 Tests — Pest
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          ini-file: development
+          coverage: none
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backend-build
+
+      - name: Prepare environment
+        run: |
+          tar -xf ../build.tar
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Run tests
+        run: composer run-script test
+
+      - name: Show Laravel log on failure
+        if: failure()
+        run: tail -n 200 storage/logs/laravel.log || true
+
+  app:
+    name: 🚀 App — Boot in Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The container user takes the runner's UID/GID so it can write vendor/ and storage/ in the mounted src/.
+      - name: Prepare environment
+        run: |
+          sed -e "s/^UID=.*/UID=$(id -u)/" -e "s/^GID=.*/GID=$(id -g)/" .env.docker.example > .env
+          cp src/.env.example src/.env
+
+      - name: Start containers
+        run: docker compose -f docker-compose-develop.yml up -d --build --wait database app server
+
+      - name: Install dependencies
+        run: docker exec cooking-app composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Migrate database
+        run: |
+          docker exec cooking-app php artisan key:generate --ansi
+          docker exec cooking-app php artisan migrate --force
+
+      - name: Check the app answers
+        run: |
+          for path in up admin/login; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8100/$path")
+            echo "/$path -> $status"
+            [ "$status" = 200 ] || exit 1
+          done
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose-develop.yml logs --tail 100
+          docker exec cooking-app tail -n 200 storage/logs/laravel.log || true
