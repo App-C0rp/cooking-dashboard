@@ -4,18 +4,20 @@ API and dashboard for Orange Foodies, the 1 EGP/day food service for Orange Egyp
 
 ## Setup
 
-Runs in Docker: PHP 8.5 (php-fpm), nginx, MySQL 9.7 and a queue worker.
+Runs in Docker: PHP 8.5 (php-fpm), nginx, MySQL 9.7 and a queue worker. The Laravel app lives in `src/`.
 
 ```sh
-cp .env.example .env
-docker compose up -d --build
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate
-docker compose exec app php artisan storage:link
-docker compose exec app php artisan test
+cp .env.docker.example .env
+cp src/.env.example src/.env
+docker compose -f docker-compose-develop.yml up -d --build
+docker exec -it cooking-app composer install
+docker exec -it cooking-app php artisan key:generate
+docker exec -it cooking-app php artisan migrate
+docker exec -it cooking-app php artisan storage:link
+docker exec -it cooking-app php artisan test
 ```
 
-The API answers on http://localhost:8100 and MySQL on port 3310 (`DOCKER_APP_PORT`, `DOCKER_DB_PORT` in `.env`).
+The API answers on http://localhost:8100 and MySQL on port 3310 (`DOCKER_APP_PORT`, `DOCKER_DB_PORT` in the root `.env`).
+`DB_DATABASE` and `DB_PASSWORD` must match in both `.env` files.
 
 Conventions live in [`CLAUDE.md`](CLAUDE.md).

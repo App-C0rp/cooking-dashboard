@@ -9,6 +9,8 @@ Orange Foodies (working name) is the backend of a mobile-web food app sold to Or
 recipes by cuisine, "Pick" by ingredients or mood, nutrition tips, Food Ambassador reels/articles/FAQs/questions, and a
 Ramadan mode with an iftar planner. Phase 1 goes live 28 Jan 2027, before Ramadan (~8 Feb 2027).
 
+All project code lives under `src/`; Docker, CI and docs stay at the repo root.
+
 This repo is a modular, API-first Laravel 13 application with Sanctum, Pest and Spatie packages.
 
 - php 8.3+

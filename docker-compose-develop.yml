@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
-      - ./:/var/www/html
+      - ./src:/var/www/html
       - ./docker/develop/php/server.ini:/usr/local/etc/php/conf.d/server.ini
     depends_on:
       database:
@@ -25,7 +25,7 @@ services:
     working_dir: /var/www/html
     command: php artisan queue:work --tries=3
     volumes:
-      - ./:/var/www/html
+      - ./src:/var/www/html
     depends_on:
       - app
     networks:
@@ -38,8 +38,7 @@ services:
     ports:
       - "${DOCKER_APP_PORT:-8100}:80"
     volumes:
-      - ./public:/var/www/html/public
-      - ./storage/app/public:/var/www/html/storage/app/public
+      - ./src:/var/www/html
       - ./docker/develop/nginx:/etc/nginx/conf.d
     depends_on:
       - app
