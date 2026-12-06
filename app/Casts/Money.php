@@ -22,7 +22,7 @@ class Money implements CastsAttributes
     {
         return is_null($value)
             ? null
-            : BrickMoney::ofMinor($value, Arr::get($attributes, 'currency_code', Currency::EgyptianPound->value), roundingMode: RoundingMode::DOWN);
+            : BrickMoney::ofMinor($value, Arr::get($attributes, 'currency_code', Currency::EgyptianPound->value), roundingMode: RoundingMode::Down);
     }
 
     /**
@@ -36,6 +36,6 @@ class Money implements CastsAttributes
 
         return is_null($value)
             ? null
-            : BrickMoney::of($value, Arr::get($attributes, 'currency_code', Currency::EgyptianPound->value), roundingMode: RoundingMode::DOWN)->getMinorAmount()->toInt();
+            : BrickMoney::of($value, Arr::get($attributes, 'currency_code', Currency::EgyptianPound->value), roundingMode: RoundingMode::Down)->getMinorAmount()->toInt();
     }
 }

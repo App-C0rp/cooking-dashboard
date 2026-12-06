@@ -1,0 +1,73 @@
+services:
+  app:
+    build:
+      context: ./docker/develop
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: cooking-app
+    container_name: cooking-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./docker/develop/php/server.ini:/usr/local/etc/php/conf.d/server.ini
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - app
+
+  queue:
+    image: cooking-app
+    container_name: cooking-queue
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: php artisan queue:work --tries=3
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - app
+    networks:
+      - app
+
+  server:
+    image: nginx:1.30.8-alpine
+    container_name: cooking-server
+    restart: unless-stopped
+    ports:
+      - "${DOCKER_APP_PORT:-8100}:80"
+    volumes:
+      - ./public:/var/www/html/public
+      - ./storage/app/public:/var/www/html/storage/app/public
+      - ./docker/develop/nginx:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - app
+
+  database:
+    image: mysql:9.7.4
+    container_name: cooking-database
+    restart: unless-stopped
+    ports:
+      - "${DOCKER_DB_PORT:-3310}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
+      MYSQL_DATABASE: '${DB_DATABASE}'
+    volumes:
+      - database-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge
+
+volumes:
+  database-data:

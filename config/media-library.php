@@ -24,7 +24,6 @@ use Spatie\MediaLibrary\ResponsiveImages\WidthCalculator\FileSizeOptimizedWidthC
 use Spatie\MediaLibrary\Support\FileNamer\DefaultFileNamer;
 use Spatie\MediaLibrary\Support\FileRemover\DefaultFileRemover;
 use Spatie\MediaLibrary\Support\PathGenerator\DefaultPathGenerator;
-use Spatie\MediaLibrary\Support\UrlGenerator\DefaultUrlGenerator;
 use Spatie\MediaLibraryPro\Models\TemporaryUpload;
 
 return [
@@ -32,7 +31,6 @@ return [
     'temporary_url_duration' => env('MEDIA_TEMP_URL_DURATION', 60 * 5), // 5 minutes
 
     'is_secure_url' => env('IS_SECURE_URL', false),
-
 
     /*
      * The disk on which to store added files and derived images by default. Choose
