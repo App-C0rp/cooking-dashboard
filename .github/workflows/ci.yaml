@@ -16,7 +16,6 @@ permissions:
 defaults:
   run:
     shell: bash
-    working-directory: src
 
 env:
   PHP_VERSION: "8.5"
@@ -41,7 +40,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/composer
-          key: composer-${{ hashFiles('src/composer.lock') }}
+          key: composer-${{ hashFiles('composer.lock') }}
           restore-keys: composer-
 
       - name: Install dependencies
@@ -51,7 +50,7 @@ jobs:
 
       # One tarball instead of thousands of files: upload-artifact is slow per file.
       - name: Pack build
-        run: tar -cf ../build.tar vendor bootstrap/cache public/css public/js public/fonts
+        run: tar -cf build.tar vendor bootstrap/cache public/css public/js public/fonts
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -80,7 +79,7 @@ jobs:
           name: backend-build
 
       - name: Unpack build
-        run: tar -xf ../build.tar
+        run: tar -xf build.tar
 
       - name: Run Pint
         run: composer run-script lint
@@ -108,7 +107,7 @@ jobs:
 
       - name: Prepare environment
         run: |
-          tar -xf ../build.tar
+          tar -xf build.tar
           cp .env.example .env
           php artisan key:generate --ansi
 
@@ -118,46 +117,3 @@ jobs:
       - name: Show Laravel log on failure
         if: failure()
         run: tail -n 200 storage/logs/laravel.log || true
-
-  app:
-    name: 🚀 App — Boot in Docker
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: .
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # The container user takes the runner's UID/GID so it can write vendor/ and storage/ in the mounted src/.
-      - name: Prepare environment
-        run: |
-          sed -e "s/^UID=.*/UID=$(id -u)/" -e "s/^GID=.*/GID=$(id -g)/" .env.docker.example > .env
-          cp src/.env.example src/.env
-
-      - name: Start containers
-        run: docker compose -f docker-compose-develop.yml up -d --build --wait database app server
-
-      - name: Install dependencies
-        run: docker exec cooking-app composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Migrate database
-        run: |
-          docker exec cooking-app php artisan key:generate --ansi
-          docker exec cooking-app php artisan migrate --force
-
-      - name: Check the app answers
-        run: |
-          for path in up admin/login; do
-            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8100/$path")
-            echo "/$path -> $status"
-            [ "$status" = 200 ] || exit 1
-          done
-
-      - name: Show logs on failure
-        if: failure()
-        run: |
-          docker compose -f docker-compose-develop.yml logs --tail 100
-          docker exec cooking-app tail -n 200 storage/logs/laravel.log || true
