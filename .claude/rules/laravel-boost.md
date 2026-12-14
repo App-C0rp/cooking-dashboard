@@ -146,7 +146,6 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - Create separate `Store…Request` and `Update…Request` classes when create and update rules differ — never switch rules inside one request on the route model (`$presence = $this->route('field') ? 'sometimes' : 'required'`).
 - The condition that decides whether a custom Rule applies lives inside the Rule class (it returns early) — the FormRequest always adds `new SomeRule(...)`, never `...($condition ? [new SomeRule(...)] : [])`. A Rule that needs a sibling input implements `DataAwareRule`.
 - A submitted id that must belong to the parent gets an `exists` rule scoped to the parent (e.g. `Rule::exists('form_template_sections', 'id')->where('form_template_id', $flowTemplate->form_template_id)`), with a custom message.
-- Translatable `{en, ar}` input requires both languages (`'label.en' => ['required', …]`, `'label.ar' => ['required', …]`) — no server-side fallback that copies English into Arabic; the client fills the blank language before sending.
 
 ### Queues
 - Use queued jobs for time-consuming operations with the `ShouldQueue` interface.
