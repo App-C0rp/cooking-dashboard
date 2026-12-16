@@ -19,10 +19,13 @@ class CategoriesTable
         return $table
             ->columns([
                 SpatieMediaLibraryImageColumn::make('image')
+                    ->label(__('catalog::dashboard.fields.image'))
                     ->collection(Category::IMAGE_COLLECTION),
                 TextColumn::make('name')
+                    ->label(__('catalog::dashboard.fields.name'))
                     ->searchable(),
                 TextColumn::make('description')
+                    ->label(__('catalog::dashboard.fields.description'))
                     ->limit(),
             ])
             ->reorderable(Category::SORT_COLUMN)

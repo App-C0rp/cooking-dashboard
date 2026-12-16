@@ -18,12 +18,16 @@ class CuisineForm
         return $schema
             ->components([
                 RequiredTranslatableTextInput::make('name')
+                    ->label(__('catalog::dashboard.fields.name'))
                     ->maxLength(255),
                 TextInput::make('tagline')
+                    ->label(__('catalog::dashboard.fields.tagline'))
                     ->maxLength(255),
                 Textarea::make('description')
+                    ->label(__('catalog::dashboard.fields.description'))
                     ->columnSpanFull(),
                 SpatieMediaLibraryFileUpload::make('image')
+                    ->label(__('catalog::dashboard.fields.image'))
                     ->collection(Cuisine::IMAGE_COLLECTION)
                     ->image()
                     ->required()

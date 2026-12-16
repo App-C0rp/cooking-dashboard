@@ -16,7 +16,6 @@ use Modules\Catalog\Filament\Resources\Cuisines\Pages\ListCuisines;
 use Modules\Catalog\Filament\Resources\Cuisines\Schemas\CuisineForm;
 use Modules\Catalog\Filament\Resources\Cuisines\Tables\CuisinesTable;
 use Modules\Catalog\Models\Cuisine;
-use UnitEnum;
 
 class CuisineResource extends Resource
 {
@@ -26,9 +25,22 @@ class CuisineResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catalog';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getModelLabel(): string
+    {
+        return __('catalog::dashboard.cuisine.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('catalog::dashboard.cuisine.plural');
+    }
+
+    public static function getNavigationGroup(): string
+    {
+        return __('catalog::dashboard.navigation_group');
+    }
 
     public static function form(Schema $schema): Schema
     {

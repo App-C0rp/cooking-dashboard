@@ -19,12 +19,15 @@ class IngredientsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('catalog::dashboard.fields.name'))
                     ->searchable(),
                 IconColumn::make('is_common')
+                    ->label(__('catalog::dashboard.fields.is_common'))
                     ->boolean(),
             ])
             ->filters([
-                TernaryFilter::make('is_common'),
+                TernaryFilter::make('is_common')
+                    ->label(__('catalog::dashboard.fields.is_common')),
             ])
             ->recordActions([
                 EditAction::make(),

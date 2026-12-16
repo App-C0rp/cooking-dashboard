@@ -19,10 +19,13 @@ class CuisinesTable
         return $table
             ->columns([
                 SpatieMediaLibraryImageColumn::make('image')
+                    ->label(__('catalog::dashboard.fields.image'))
                     ->collection(Cuisine::IMAGE_COLLECTION),
                 TextColumn::make('name')
+                    ->label(__('catalog::dashboard.fields.name'))
                     ->searchable(),
-                TextColumn::make('tagline'),
+                TextColumn::make('tagline')
+                    ->label(__('catalog::dashboard.fields.tagline')),
             ])
             ->reorderable(Cuisine::SORT_COLUMN)
             ->defaultSort(Cuisine::SORT_COLUMN)

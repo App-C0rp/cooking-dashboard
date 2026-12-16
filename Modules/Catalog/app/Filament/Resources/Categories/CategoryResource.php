@@ -16,7 +16,6 @@ use Modules\Catalog\Filament\Resources\Categories\Pages\ListCategories;
 use Modules\Catalog\Filament\Resources\Categories\Schemas\CategoryForm;
 use Modules\Catalog\Filament\Resources\Categories\Tables\CategoriesTable;
 use Modules\Catalog\Models\Category;
-use UnitEnum;
 
 class CategoryResource extends Resource
 {
@@ -26,9 +25,22 @@ class CategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catalog';
-
     protected static ?int $navigationSort = 2;
+
+    public static function getModelLabel(): string
+    {
+        return __('catalog::dashboard.category.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('catalog::dashboard.category.plural');
+    }
+
+    public static function getNavigationGroup(): string
+    {
+        return __('catalog::dashboard.navigation_group');
+    }
 
     public static function form(Schema $schema): Schema
     {
