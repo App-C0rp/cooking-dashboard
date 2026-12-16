@@ -1,3 +1,5 @@
 {
-    "Catalog": true
+    "Catalog": true,
+    "Recipe": true,
+    "Explore": true
 }

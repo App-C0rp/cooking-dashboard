@@ -21,7 +21,6 @@ class CuisineFactory extends Factory
             'name' => ['ar' => fake()->words(2, true), 'en' => fake()->words(2, true)],
             'tagline' => ['ar' => fake()->sentence(3), 'en' => fake()->sentence(3)],
             'description' => ['ar' => fake()->sentence(), 'en' => fake()->sentence()],
-            'sort_order' => fake()->numberBetween(0, 20),
         ];
     }
 }

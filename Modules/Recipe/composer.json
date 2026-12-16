@@ -1,0 +1,30 @@
+{
+    "name": "app-corp/recipe",
+    "description": "",
+    "authors": [
+        {
+            "name": "App Corp",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Recipe\\": "app/",
+            "Modules\\Recipe\\Database\\Factories\\": "database/factories/",
+            "Modules\\Recipe\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Recipe\\Tests\\": "tests/"
+        }
+    }
+}

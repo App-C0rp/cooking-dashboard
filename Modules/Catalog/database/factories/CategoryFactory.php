@@ -20,7 +20,6 @@ class CategoryFactory extends Factory
         return [
             'name' => ['ar' => fake()->word(), 'en' => fake()->word()],
             'description' => ['ar' => fake()->sentence(), 'en' => fake()->sentence()],
-            'sort_order' => fake()->numberBetween(0, 20),
         ];
     }
 }

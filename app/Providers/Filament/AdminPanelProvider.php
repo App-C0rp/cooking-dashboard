@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\BlockedDeleteMessages;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -24,6 +25,11 @@ use Nwidart\Modules\Module as NwidartModule;
 
 class AdminPanelProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        BlockedDeleteMessages::register();
+    }
+
     public function panel(Panel $panel): Panel
     {
         $panel
