@@ -7,12 +7,13 @@ The Laravel Boost guidelines are specifically curated by Laravel maintainers for
 ## Foundational Context
 This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
 
-- php - 8.3+
+- php - 8.5
 - laravel/framework (LARAVEL) - v13
 - laravel/sanctum (SANCTUM) - v4
 - laravel/pint (PINT) - v1
-- pestphp/pest (PEST) - v4
-- phpunit/phpunit (PHPUNIT) - v12
+- filament/filament (FILAMENT) - v5
+- pestphp/pest (PEST) - v5
+- phpunit/phpunit (PHPUNIT) - v13
 
 ## Conventions
 - You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
@@ -140,12 +141,11 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - All validation lives in FormRequest classes — never in controllers, services, models, or other classes (no `$request->validate()`, `Validator::make()`, or `ValidationException::withMessages()` outside a FormRequest).
 - Validation of submitted input that needs database state (e.g. submitted ids belong to the parent, a reorder list is complete) goes into custom Rule classes (`php artisan make:rule`, placed in the module's `app/Rules/`) used from the FormRequest.
 - Checks not related to form input (resource state or business rules such as "workflow is locked", "section still has fields", "not ready to publish", "cannot delete the last item") are NOT validation: throw a custom exception from the service.
-- Custom exceptions render only a message — `return GeneralResponse::errorMessage(__('module::messages.key'), $status);` — with no extra body keys. Use 400 by default, or 403/404/409 where it fits. Implement `ShouldntReport` for expected business errors.
+- Custom exceptions render only an error — `return ApiResponse::error(ErrorCode::Conflict, __('module::messages.key'));` — with no extra body keys. Use 400 by default, or 403/404/409 where it fits. Implement `ShouldntReport` for expected business errors.
 - Controllers and services must never return or throw a 422. They may only respond with error exceptions for non-validation failures (400, 403, 404, 409, ...) — via `abort()` or a custom exception with `render()`. 422 is reserved for FormRequest validation.
 - Create separate `Store…Request` and `Update…Request` classes when create and update rules differ — never switch rules inside one request on the route model (`$presence = $this->route('field') ? 'sometimes' : 'required'`).
 - The condition that decides whether a custom Rule applies lives inside the Rule class (it returns early) — the FormRequest always adds `new SomeRule(...)`, never `...($condition ? [new SomeRule(...)] : [])`. A Rule that needs a sibling input implements `DataAwareRule`.
 - A submitted id that must belong to the parent gets an `exists` rule scoped to the parent (e.g. `Rule::exists('form_template_sections', 'id')->where('form_template_id', $flowTemplate->form_template_id)`), with a custom message.
-- Translatable `{en, ar}` input requires both languages (`'label.en' => ['required', …]`, `'label.ar' => ['required', …]`) — no server-side fallback that copies English into Arabic; the client fills the blank language before sending.
 
 ### Queues
 - Use queued jobs for time-consuming operations with the `ShouldQueue` interface.
