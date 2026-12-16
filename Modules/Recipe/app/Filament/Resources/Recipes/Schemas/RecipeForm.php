@@ -137,8 +137,8 @@ class RecipeForm
                             ->helperText(__('recipe::dashboard.fields.ingredient_help'))
                             ->relationship('ingredient', 'name')
                             ->getOptionLabelFromRecordUsing(fn (Model $ingredient): string => $ingredient->name)
-                            ->searchable()
-                            ->preload()
+                            ->searchable(translatedSearchColumns('name'))
+                            ->forceSearchCaseInsensitive()
                             ->columnSpanFull(),
                     ]),
             ]);

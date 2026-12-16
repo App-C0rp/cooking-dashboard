@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Recipe\Models\Recipe;
 
 /**
- * The recipe picker of the Explore forms: published recipes only, shown by their title.
+ * The recipe picker of the Explore forms: published recipes only, shown and searched by their title in any
+ * language. It loads only the recipes that match the search, so it stays fast with many recipes.
  */
 class PublishedRecipeSelect
 {
@@ -21,7 +22,8 @@ class PublishedRecipeSelect
             ->helperText(__('explore::dashboard.fields.recipe_help'))
             ->relationship('recipe', 'title', fn (Builder $query): Builder => $query->published())
             ->getOptionLabelFromRecordUsing(fn (Model $recipe): string => $recipe->title)
-            ->preload()
+            ->searchable(translatedSearchColumns('title'))
+            ->forceSearchCaseInsensitive()
             ->required();
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Admin;
+use Filament\Forms\Components\Select;
 use Livewire\Livewire;
 use Modules\Explore\Filament\Resources\DailyIdeas\Pages\CreateDailyIdea;
 use Modules\Explore\Filament\Resources\DailyIdeas\Pages\EditDailyIdea;
@@ -42,8 +43,8 @@ it('offers only published recipes', function (): void {
     $draft = Recipe::factory()->create();
 
     Livewire::test(CreateDailyIdea::class)
-        ->assertFormFieldExists('recipe_id', fn ($field): bool => array_key_exists($published->id, $field->getOptions())
-            && ! array_key_exists($draft->id, $field->getOptions()));
+        ->assertFormFieldExists('recipe_id', fn (Select $field): bool => array_key_exists($published->id, $field->getSearchResults(''))
+            && ! array_key_exists($draft->id, $field->getSearchResults('')));
 });
 
 it('allows one idea per day', function (): void {
@@ -71,3 +72,18 @@ it('requires the day and the recipe', function (): void {
         ->call('create')
         ->assertHasFormErrors(['date' => 'required', 'recipe_id' => 'required']);
 });
+
+it('finds published recipes by their title in either language, ignoring case', function (string $search): void {
+    $shakshuka = Recipe::factory()->published()->create(['title' => ['ar' => 'شكشوكة بالجبنة', 'en' => 'Cheesy Shakshuka']]);
+    $koshari = Recipe::factory()->published()->create(['title' => ['ar' => 'كشري', 'en' => 'Koshari']]);
+    $draft = Recipe::factory()->create(['title' => ['ar' => 'شكشوكة مسودة', 'en' => 'Draft Shakshuka']]);
+
+    Livewire::test(CreateDailyIdea::class)
+        ->assertFormFieldExists('recipe_id', function (Select $field) use ($search, $shakshuka, $koshari, $draft): bool {
+            $results = $field->getSearchResults($search);
+
+            return array_key_exists($shakshuka->id, $results)
+                && ! array_key_exists($koshari->id, $results)
+                && ! array_key_exists($draft->id, $results);
+        });
+})->with(['Arabic' => 'شكشوكة', 'English' => 'shakshuka', 'upper case' => 'SHAK']);
