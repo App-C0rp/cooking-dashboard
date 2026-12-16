@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Models;
 
+use App\Traits\FilterableWithModule;
 use App\Traits\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +25,7 @@ use Modules\Recipe\Database\Factories\RecipeFactory;
 use Modules\Recipe\Enums\ContentStatus;
 use Modules\Recipe\Enums\Difficulty;
 use Modules\Recipe\Enums\Tag;
+use Modules\Recipe\Policies\RecipePolicy;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\Translatable\HasTranslations;
 
@@ -37,10 +40,26 @@ use Spatie\Translatable\HasTranslations;
     'video_id', 'video_duration', 'is_free', 'status', 'published_at',
 ])]
 #[UseFactory(RecipeFactory::class)]
+#[UsePolicy(RecipePolicy::class)]
 class Recipe extends Model implements HasMedia
 {
     /** @use HasFactory<RecipeFactory> */
-    use HasFactory, HasImage, HasTranslations, SoftDeletes;
+    use FilterableWithModule, HasFactory, HasImage, HasTranslations, SoftDeletes;
+
+    /**
+     * A recipe ready in this many minutes or less counts as quick (the مستعجل filter).
+     */
+    public const int QUICK_COOK_MINUTES = 20;
+
+    /**
+     * Every column a recipe card needs: all but the steps, which only the recipe page shows.
+     *
+     * @var array<int, string>
+     */
+    public const array CARD_COLUMNS = [
+        'id', 'cuisine_id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty', 'cost', 'tags',
+        'video_id', 'video_duration', 'is_free', 'status', 'published_at',
+    ];
 
     /**
      * @var array<int, string>
@@ -111,5 +130,15 @@ class Recipe extends Model implements HasMedia
     protected function published(Builder $query): void
     {
         $query->where('status', ContentStatus::Published);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === ContentStatus::Published;
+    }
+
+    public function hasVideo(): bool
+    {
+        return filled($this->video_id);
     }
 }

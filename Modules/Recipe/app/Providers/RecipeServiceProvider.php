@@ -20,6 +20,13 @@ class RecipeServiceProvider extends ModuleServiceProvider
 
     protected string $nameLower = 'recipe';
 
+    /**
+     * @var array<int, class-string>
+     */
+    protected array $providers = [
+        RouteServiceProvider::class,
+    ];
+
     public function boot(): void
     {
         parent::boot();
