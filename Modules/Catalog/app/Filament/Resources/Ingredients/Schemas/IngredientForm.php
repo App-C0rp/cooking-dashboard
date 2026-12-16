@@ -15,9 +15,11 @@ class IngredientForm
         return $schema
             ->components([
                 RequiredTranslatableTextInput::make('name')
+                    ->label(__('catalog::dashboard.fields.name'))
                     ->maxLength(255),
                 Toggle::make('is_common')
-                    ->helperText('Suggested as a chip on Pick for me.'),
+                    ->label(__('catalog::dashboard.fields.is_common'))
+                    ->helperText(__('catalog::dashboard.fields.is_common_help')),
             ]);
     }
 }

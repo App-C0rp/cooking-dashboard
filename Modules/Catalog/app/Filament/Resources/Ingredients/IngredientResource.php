@@ -16,7 +16,6 @@ use Modules\Catalog\Filament\Resources\Ingredients\Pages\ListIngredients;
 use Modules\Catalog\Filament\Resources\Ingredients\Schemas\IngredientForm;
 use Modules\Catalog\Filament\Resources\Ingredients\Tables\IngredientsTable;
 use Modules\Catalog\Models\Ingredient;
-use UnitEnum;
 
 class IngredientResource extends Resource
 {
@@ -26,9 +25,22 @@ class IngredientResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catalog';
-
     protected static ?int $navigationSort = 3;
+
+    public static function getModelLabel(): string
+    {
+        return __('catalog::dashboard.ingredient.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('catalog::dashboard.ingredient.plural');
+    }
+
+    public static function getNavigationGroup(): string
+    {
+        return __('catalog::dashboard.navigation_group');
+    }
 
     public static function form(Schema $schema): Schema
     {
