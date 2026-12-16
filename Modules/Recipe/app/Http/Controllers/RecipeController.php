@@ -19,8 +19,7 @@ class RecipeController extends Controller
     {
         $recipes = Recipe::query()
             ->published()
-            ->select(Recipe::CARD_COLUMNS)
-            ->with(['image', 'cuisine.image'])
+            ->forCard()
             ->filter($request->except(['sort', 'page', 'per_page']))
             ->sort($request->input('sort'))
             ->paginateFilter($request->integer('per_page'));

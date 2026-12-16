@@ -68,6 +68,13 @@ return [
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
+    | The time zone of the app's users. It decides which calendar day is "today" (the idea of the day); stored
+    | times and API dates stay in UTC.
+    */
+
+    'local_timezone' => env('APP_LOCAL_TIMEZONE', 'Africa/Cairo'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

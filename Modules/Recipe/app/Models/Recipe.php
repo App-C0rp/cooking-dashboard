@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Models;
 
+use App\Models\User;
 use App\Traits\FilterableWithModule;
 use App\Traits\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Gate;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Cuisine;
 use Modules\Recipe\Casts\RecipeSteps;
@@ -130,6 +132,25 @@ class Recipe extends Model implements HasMedia
     protected function published(Builder $query): void
     {
         $query->where('status', ContentStatus::Published);
+    }
+
+    /**
+     * What a recipe card needs: every column but the steps, with the image and the cuisine.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function forCard(Builder $query): void
+    {
+        $query->select(self::CARD_COLUMNS)->with(['image', 'cuisine.image']);
+    }
+
+    /**
+     * Whether the user (or a guest) may not see this recipe's steps and video. See `RecipePolicy::viewContent()`.
+     */
+    public function isLockedFor(?User $user): bool
+    {
+        return Gate::forUser($user)->denies('viewContent', $this);
     }
 
     public function isPublished(): bool

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Cuisine;
 use Modules\Catalog\Models\Ingredient;
@@ -126,13 +125,13 @@ it('paginates recipes and caps the page size', function (): void {
     $this->getJson('api/v1/recipes?per_page=1000')->assertOk()->assertJsonPath('meta.per_page', 150);
 });
 
-it('lists recipes in a fixed number of queries', function (): void {
-    Recipe::factory()->published()->for(Cuisine::factory())->count(5)->create();
+it('lists recipes in the same number of queries however many there are', function (): void {
+    Recipe::factory()->published()->for(Cuisine::factory())->create();
+    $queriesForOneRecipe = countQueries(fn () => $this->getJson('api/v1/recipes')->assertOk());
 
-    DB::enableQueryLog();
-    $this->getJson('api/v1/recipes')->assertOk();
+    Recipe::factory()->published()->for(Cuisine::factory())->count(4)->create();
 
-    expect(DB::getQueryLog())->toHaveCount(5);
+    expect(countQueries(fn () => $this->getJson('api/v1/recipes')->assertJsonCount(5, 'data')))->toBe($queriesForOneRecipe);
 });
 
 it('shows a free recipe with its steps, video and ingredients', function (): void {

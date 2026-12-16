@@ -8,7 +8,6 @@ use App\Http\Resources\V1\EnumResource;
 use App\Http\Resources\V1\MediaResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Gate;
 use Modules\Catalog\Http\Resources\CategoryResource;
 use Modules\Catalog\Http\Resources\CuisineResource;
 use Modules\Recipe\Models\Recipe;
@@ -26,7 +25,7 @@ class RecipeResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $isLocked = Gate::forUser($request->user())->denies('viewContent', $this->resource);
+        $isLocked = $this->isLockedFor($request->user());
 
         return [
             'id' => $this->id,
