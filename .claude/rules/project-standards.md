@@ -57,7 +57,8 @@ The application is a **modular monolith**: one deployable Laravel app, split int
 - **Shared building blocks to reuse** (don't rewrite them in a module):
   - `App\Traits\HasImage`: one image per record in the `image` media collection, plus the `image()` relation. The model implements `HasMedia`.
   - `App\Traits\HasSortOrder`: the `sort_order` column and the `ordered()` scope. Filament tables use `->reorderable(Model::SORT_COLUMN)`.
-  - `App\Filament\Forms\Components\RequiredTranslatableTextInput`: a translatable field that is required in Arabic and optional in English. Resources with translatable fields use lara-zeus/spatie-translatable's `Translatable` traits and `LocaleSwitcher`.
+  - `App\Filament\Forms\Components\RequiredTranslatableTextInput`: a translatable field that is required in Arabic and optional in English, on the record or inside a relationship repeater. Resources with translatable fields use lara-zeus/spatie-translatable's `Translatable` traits and `LocaleSwitcher`.
+  - `App\Traits\HasTranslatedLabel`: enum labels from the module's `lang/{ar,en}/enums.php`. Every enum implements Filament's `HasLabel` with it, so the dashboard and the API show the same label.
 
 ### 4.2 Each module picks the architecture that fits it
 
