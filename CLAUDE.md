@@ -7,7 +7,7 @@ Laravel 13, PHP 8.5, Filament 5, Sanctum, Pest, MySQL. Locales: `ar` (default) a
 
 ## Where things live
 
-- `Modules/{Name}/`: one module per business domain (modular monolith), loaded by `app/Providers/ModuleServiceProvider.php`. See `.claude/rules/project-standards.md` §4.
+- `Modules/{Name}/`: one module per business domain (modular monolith), built with `nwidart/laravel-modules` (`php artisan module:make {Name} --api`, then `composer dump-autoload`). See `.claude/rules/project-standards.md` §4.
 - `app/`: the shared kernel only (`ApiResponse`, `ErrorCode`, `ApiExceptionRenderer`, shared Resources, middleware, helpers, the Filament panel).
 
 ## Commands

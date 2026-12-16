@@ -31,7 +31,9 @@ The application is a **modular monolith**: one deployable Laravel app, split int
 
 ### 4.1 Layout **(project)**
 
-- Every domain lives in `Modules/{Name}` (singular, StudlyCase: `Recipe`, `Account`, `Subscription`). `App\Providers\ModuleServiceProvider` discovers each module and boots its provider, translations, migrations, and routes.
+- Modules use `nwidart/laravel-modules` (settings in `config/modules.php`). Every domain lives in `Modules/{Name}` (singular, StudlyCase: `Recipe`, `Account`, `Subscription`).
+- Create a module with `php artisan module:make {Name} --api`, and module classes with the `module:make-*` generators (for example `php artisan module:make-model Recipe Recipe`). Then run `composer dump-autoload`: each module's `composer.json` holds its PSR-4 autoloading, which `wikimedia/composer-merge-plugin` merges into the root. Commit `modules_statuses.json`, because a module that isn't listed there as enabled doesn't load.
+- Trim generated scaffolding to what you need. The generated controller and its `index` route are placeholders: replace or delete them, and leave no empty actions.
 - Standard module skeleton. Create only the folders a module needs.
 
   ```
@@ -43,7 +45,7 @@ The application is a **modular monolith**: one deployable Laravel app, split int
       ModelFilters/  ModelSort/  Support/  Filament/
     database/migrations/  database/factories/  database/seeders/
     lang/{ar,en}/             # __('{name}::messages.key')
-    routes/v1/api.php         # served under /api/v1
+    routes/api.php            # routes inside Route::prefix('v1'), served under /api/v1
     tests/Feature/  tests/Unit/
   ```
 
