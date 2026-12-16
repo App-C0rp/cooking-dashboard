@@ -33,7 +33,9 @@ The application is a **modular monolith**: one deployable Laravel app, split int
 
 - Modules use `nwidart/laravel-modules` (settings in `config/modules.php`). Every domain lives in `Modules/{Name}` (singular, StudlyCase: `Recipe`, `Account`, `Subscription`).
 - Create a module with `php artisan module:make {Name} --api`, and module classes with the `module:make-*` generators (for example `php artisan module:make-model Recipe Recipe`). Then run `composer dump-autoload`: each module's `composer.json` holds its PSR-4 autoloading, which `wikimedia/composer-merge-plugin` merges into the root. Commit `modules_statuses.json`, because a module that isn't listed there as enabled doesn't load.
-- Trim generated scaffolding to what you need. The generated controller and its `index` route are placeholders: replace or delete them, and leave no empty actions.
+- Trim generated scaffolding to what you need. The generated controller and its `index` route are placeholders: replace or delete them, and leave no empty actions. Remove the generated `EventServiceProvider` and seeder until the module needs them, and add `declare(strict_types=1);` to the generated files.
+- Register the module's polymorphic aliases (`Relation::morphMap([...])`) in its `{Name}ServiceProvider::boot()`. The app enforces a morph map, so a model without an alias can't own media.
+- Generate Filament resources inside the module: `php artisan make:filament-resource {Model} --model-namespace="Modules\{Name}\Models" --resource-namespace="Modules\{Name}\Filament\Resources" --panel=admin`. The admin panel discovers every enabled module's `Filament/Resources`.
 - Standard module skeleton. Create only the folders a module needs.
 
   ```
@@ -50,7 +52,11 @@ The application is a **modular monolith**: one deployable Laravel app, split int
   ```
 
 - Put everything a domain needs inside its module: controllers, requests, resources, services, models, enums, policies, Filament resources, routes, migrations, factories, seeders, translations, commands, and tests. Never add domain code to `app/`.
-- **`app/` is the shared kernel.** It holds only cross-cutting infrastructure that two or more modules use: `ApiResponse`, `ErrorCode`, `ApiExceptionRenderer`, the shared media, date, and enum Resources, middleware, helpers, the Filament panel, and base traits. Code moves into `app/` only when a second module needs it, never "in case".
+- **`app/` is the shared kernel.** It holds only cross-cutting infrastructure that two or more modules use: `ApiResponse`, `ErrorCode`, `ApiExceptionRenderer`, the shared media and enum Resources, middleware, helpers, the Filament panel, and base traits. Code moves into `app/` only when a second module needs it, never "in case".
+- **Shared building blocks to reuse** (don't rewrite them in a module):
+  - `App\Traits\HasImage`: one image per record in the `image` media collection, plus the `image()` relation. The model implements `HasMedia`.
+  - `App\Traits\HasSortOrder`: the `sort_order` column and the `ordered()` scope. Filament tables use `->reorderable(Model::SORT_COLUMN)`.
+  - `App\Filament\Forms\Components\RequiredTranslatableTextInput`: a translatable field that is required in Arabic and optional in English. Resources with translatable fields use lara-zeus/spatie-translatable's `Translatable` traits and `LocaleSwitcher`.
 
 ### 4.2 Each module picks the architecture that fits it
 
@@ -72,7 +78,7 @@ Modules don't all have to look the same inside. Each one uses the **lightest tie
 - **Not allowed:** writing to another module's tables or models directly, reaching into another module's internals (`Support/`, `Rules/`, `ModelFilters/`), or depending on another module's controllers or Form Requests.
 - **Side effects across modules go through events.** The owning module dispatches a domain event (for example `RecipeSaved`) and the interested module listens. The event names the fact, not the reaction.
 - **No circular dependencies.** If A depends on B, B never depends on A. When two modules need each other, move the shared part into one of them or into `app/`, or decouple with an event.
-- **Enforce boundaries with Pest architecture tests** in `tests/Arch` (for example `arch()->expect('Modules\Category')->not->toUse('Modules\Recipe')`). When you add a module or a new dependency between modules, add or update its arch test.
+- **Enforce boundaries with Pest architecture tests.** `tests/Arch/ModulesTest.php` holds the dependency graph (`MODULE_DEPENDENCIES`). It fails when a module uses a module it doesn't list, when a module isn't listed, when `app/` uses a module, or when a module class lacks strict types. When you add a module or a dependency between modules, update the graph.
 
 ### 4.4 Services *(default)*
 
@@ -153,10 +159,10 @@ Modules don't all have to look the same inside. Each one uses the **lightest tie
 - Pass extra context through the constructor: `RecipeResource::make($recipe, $extraContext)`.
 - Every relation uses `whenLoaded()`, so the caller decides through eager loading. Relation data sits inside its parent, not as sibling keys. Never create a second Resource for the same model (no `RecipeDetailsResource`).
 - Put relations at the end, after scalar fields. A null relation returns `null`, with no backend fallbacks.
-- **Dates:** never return a raw Carbon value or a `format()` string. Use the shared date Resource in `app/Http/Resources/V1` (`{timestamp, formatted}`), and create it there the first time it's needed.
+- **Dates** **(project)**: return dates as Laravel serializes them, ISO-8601 in UTC (see `AppServiceProvider::configureDates()`). The client formats them and converts them to the user's time zone. Never return a `format()` string.
 - **Enums:** return them through the shared enum Resource (`{value, label}`), never `->value` alone or a separate `*_label` field.
-- **Media:** use the shared `MediaResource`, never a bare URL or a fallback image. Each media collection gets its own model relation, eager-loaded and returned with `whenLoaded()`.
-- **Translatable fields:** `'title' => $this->title, 'translations' => $this->getTranslations('title')` (current-locale value plus all locales).
+- **Media:** files live in spatie/laravel-medialibrary (never a path column), on the disk named by `MEDIA_DISK`. Return them through the shared `MediaResource`, never a bare URL or a fallback image. Each media collection gets its own model relation (`HasImage::image()` for single images), eager-loaded and returned with `whenLoaded()`: `'image' => MediaResource::make($this->whenLoaded('image'))`.
+- **Translatable fields:** each field returns its value in the request's language (falling back to Arabic, and `null` when it has none), plus one `'translations' => $this->getTranslations()` key with every field in every locale.
 
 ## 10. Database
 

@@ -135,6 +135,7 @@ return [
     'prohibited_unless' => 'الحقل :attribute محظور ما لم يكن :other في :values.',
     'prohibits' => 'يمنع الحقل :attribute وجود :other.',
     'regex' => 'صيغة الحقل :attribute .غير صحيحة',
+    'required_in_locale' => 'الحقل :attribute مطلوب باللغة :locale.',
     'required' => 'الحقل :attribute مطلوب.',
     'required_array_keys' => 'يجب أن يحتوي الحقل :attribute على مفاتيح للبيانات التالية: :values.',
     'required_if' => 'الحقل :attribute مطلوب في حال ما إذا كان :other يساوي :value.',
