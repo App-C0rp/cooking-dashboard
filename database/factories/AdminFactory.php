@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Admin;
+use BezhanSalleh\FilamentShield\Support\Utils;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -30,5 +31,15 @@ class AdminFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function superAdmin(): static
+    {
+        return $this->afterCreating(fn (Admin $admin) => $admin->assignRole(Utils::createRole()));
+    }
+
+    public function panelUser(): static
+    {
+        return $this->afterCreating(fn (Admin $admin) => $admin->assignRole(Utils::createRole(Utils::getPanelUserRoleName())));
     }
 }

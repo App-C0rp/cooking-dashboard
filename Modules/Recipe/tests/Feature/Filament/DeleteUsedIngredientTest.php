@@ -13,7 +13,7 @@ use Modules\Catalog\Models\Ingredient;
 use Modules\Recipe\Models\RecipeIngredient;
 
 beforeEach(function (): void {
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('refuses to delete an ingredient that a recipe uses, with a clear message', function (): void {

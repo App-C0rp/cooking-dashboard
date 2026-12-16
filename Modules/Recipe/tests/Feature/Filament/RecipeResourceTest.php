@@ -20,7 +20,7 @@ use Modules\Recipe\Models\Recipe;
 
 beforeEach(function (): void {
     Storage::fake('public');
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 /**

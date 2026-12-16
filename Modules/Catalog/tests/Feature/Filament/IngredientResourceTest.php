@@ -9,7 +9,7 @@ use Modules\Catalog\Filament\Resources\Ingredients\Pages\ListIngredients;
 use Modules\Catalog\Models\Ingredient;
 
 beforeEach(function (): void {
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('lists ingredients and filters the common ones', function (): void {

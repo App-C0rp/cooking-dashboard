@@ -12,7 +12,7 @@ use Modules\Explore\Models\DailyIdea;
 use Modules\Recipe\Models\Recipe;
 
 beforeEach(function (): void {
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('lists daily ideas', function (): void {
