@@ -18,12 +18,15 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
+use Nwidart\Modules\Facades\Module;
+use Nwidart\Modules\Module as NwidartModule;
 
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        $panel
             ->default()
             ->id('admin')
             ->path('admin')
@@ -55,6 +58,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->plugin(SpatieTranslatablePlugin::make()->defaultLocales(supportedLocales()->all()));
+
+        collect(Module::allEnabled())->each(fn (NwidartModule $module) => $panel->discoverResources(
+            in: "{$module->getAppPath()}/Filament/Resources",
+            for: "Modules\\{$module->getStudlyName()}\\Filament\\Resources",
+        ));
+
+        return $panel;
     }
 }

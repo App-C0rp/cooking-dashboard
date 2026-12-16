@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Catalog\Providers;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+
+class RouteServiceProvider extends ServiceProvider
+{
+    protected string $name = 'Catalog';
+
+    /**
+     * Register any model bindings or pattern based filters before the routes load.
+     *
+     * The routes load after the application's routes, unless Laravel uses the route cache.
+     */
+    public function boot(): void
+    {
+        if (! $this->app->routesAreCached()) {
+            $this->app->booted(fn () => $this->map());
+        }
+    }
+
+    /**
+     * Define the routes for the application.
+     */
+    public function map(): void
+    {
+        $this->mapApiRoutes();
+    }
+
+    /**
+     * Define the "api" routes for the application.
+     *
+     * These routes are typically stateless.
+     */
+    protected function mapApiRoutes(): void
+    {
+        Route::middleware('api')->prefix('api')->name('api.')->group(module_path($this->name, '/routes/api.php'));
+    }
+}
