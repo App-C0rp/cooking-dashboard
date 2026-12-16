@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Explore\Models;
 
+use App\Traits\HasBunnyVideo;
 use App\Traits\HasSortOrder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,7 +25,7 @@ use Spatie\EloquentSortable\Sortable;
 class Reel extends Model implements Sortable
 {
     /** @use HasFactory<ReelFactory> */
-    use BelongsToRecipe, HasFactory, HasSortOrder;
+    use BelongsToRecipe, HasBunnyVideo, HasFactory, HasSortOrder;
 
     /**
      * @return array<string, mixed>

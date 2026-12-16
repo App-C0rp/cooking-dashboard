@@ -58,6 +58,7 @@ The application is a **modular monolith**: one deployable Laravel app, split int
   - `App\Traits\HasImage`: one image per record in the `image` media collection, plus the `image()` relation. The model implements `HasMedia`.
   - `App\Traits\HasSortOrder`: the `sort_order` column through spatie/eloquent-sortable (the model implements `Sortable`). New records go to the end unless given an order; `ordered()` lists them. Filament tables use `->reorderable(Model::SORT_COLUMN)`.
   - `App\Filament\Forms\Components\RequiredTranslatableTextInput`: a translatable field that is required in Arabic and optional in English, on the record or inside a relationship repeater. Resources with translatable fields use lara-zeus/spatie-translatable's `Translatable` traits and `LocaleSwitcher`.
+  - `App\Traits\HasBunnyVideo` and `App\Filament\Forms\Components\BunnyVideoInputs`: a Bunny Stream `video_id` whose `video_duration` is filled from Bunny by the queued `SyncVideoDuration` job (through `App\Support\BunnyStream\BunnyStreamClient`, the only Bunny client). The length input is read-only.
   - `App\Traits\HasTranslatedLabel`: enum labels from the module's `lang/{ar,en}/enums.php`. Every enum implements Filament's `HasLabel` with it, so the dashboard and the API show the same label.
 
 ### 4.2 Each module picks the architecture that fits it

@@ -9,8 +9,6 @@ return [
         'recipe' => 'Recipe',
         'recipe_help' => 'Published recipes only.',
         'reason' => 'Why today?',
-        'video_id' => 'Bunny Stream video id',
-        'video_duration' => 'Video length (seconds)',
         'is_active' => 'Shown',
         'is_active_help' => 'Turn off to hide the reel without deleting it.',
     ],

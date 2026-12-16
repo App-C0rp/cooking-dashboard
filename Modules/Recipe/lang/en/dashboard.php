@@ -20,8 +20,6 @@ return [
         'cost' => 'Rough cost (EGP)',
         'tags' => 'Moods and tastes',
         'image' => 'Image',
-        'video_id' => 'Bunny Stream video id',
-        'video_duration' => 'Video length (seconds)',
         'is_free' => 'Free',
         'is_free_help' => 'Open to everyone. Other recipes lock their steps and video for non-subscribers.',
         'status' => 'Status',

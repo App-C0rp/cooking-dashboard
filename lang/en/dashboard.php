@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'video' => [
+        'id' => 'Bunny Stream video id',
+        'duration' => 'Video length (seconds)',
+        'duration_help' => 'Filled from Bunny after saving, once the video has finished encoding.',
+    ],
     'delete_blocked' => [
         'title' => 'Not deleted',
         'body' => 'This is still used somewhere else. Remove it from there first.',

@@ -6,6 +6,7 @@ namespace Modules\Recipe\Models;
 
 use App\Models\User;
 use App\Traits\FilterableWithModule;
+use App\Traits\HasBunnyVideo;
 use App\Traits\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -46,7 +47,7 @@ use Spatie\Translatable\HasTranslations;
 class Recipe extends Model implements HasMedia
 {
     /** @use HasFactory<RecipeFactory> */
-    use FilterableWithModule, HasFactory, HasImage, HasTranslations, SoftDeletes;
+    use FilterableWithModule, HasBunnyVideo, HasFactory, HasImage, HasTranslations, SoftDeletes;
 
     /**
      * A recipe ready in this many minutes or less counts as quick (the مستعجل filter).
@@ -156,10 +157,5 @@ class Recipe extends Model implements HasMedia
     public function isPublished(): bool
     {
         return $this->status === ContentStatus::Published;
-    }
-
-    public function hasVideo(): bool
-    {
-        return filled($this->video_id);
     }
 }

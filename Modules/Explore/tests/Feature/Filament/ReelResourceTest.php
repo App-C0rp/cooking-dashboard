@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Jobs\SyncVideoDuration;
 use App\Models\Admin;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Modules\Explore\Filament\Resources\Reels\Pages\CreateReel;
 use Modules\Explore\Filament\Resources\Reels\Pages\EditReel;
@@ -22,19 +24,23 @@ it('lists reels', function (): void {
         ->assertCanSeeTableRecords($reels);
 });
 
-it('creates an active reel', function (): void {
+it('creates an active reel and asks Bunny for its length', function (): void {
+    config(['services.bunny_stream.library_id' => '1234', 'services.bunny_stream.api_key' => 'secret-key']);
+    Queue::fake();
     $recipe = Recipe::factory()->published()->create();
 
     Livewire::test(CreateReel::class)
-        ->fillForm(['recipe_id' => $recipe->id, 'video_id' => 'reel-video', 'video_duration' => 45])
+        ->fillForm(['recipe_id' => $recipe->id, 'video_id' => 'reel-video'])
+        ->assertFormFieldIsDisabled('video_duration')
         ->call('create')
         ->assertHasNoFormErrors();
 
     expect(Reel::query()->sole())
         ->recipe_id->toBe($recipe->id)
         ->video_id->toBe('reel-video')
-        ->video_duration->toBe(45)
+        ->video_duration->toBeNull()
         ->is_active->toBeTrue();
+    Queue::assertPushed(SyncVideoDuration::class, fn (SyncVideoDuration $job): bool => $job->videoId === 'reel-video');
 });
 
 it('hides a reel without deleting it', function (): void {

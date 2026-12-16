@@ -22,7 +22,7 @@ class ReelsTable
                 TextColumn::make('recipe.title')
                     ->label(__('explore::dashboard.fields.recipe')),
                 TextColumn::make('video_duration')
-                    ->label(__('explore::dashboard.fields.video_duration')),
+                    ->label(__('dashboard.video.duration')),
                 ToggleColumn::make('is_active')
                     ->label(__('explore::dashboard.fields.is_active')),
             ])
