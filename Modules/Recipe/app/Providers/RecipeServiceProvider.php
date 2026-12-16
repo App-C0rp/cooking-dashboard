@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Recipe\Providers;
 
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Modules\Catalog\Models\Ingredient;
+use Modules\Recipe\Listeners\KeepIngredientUsedByRecipes;
 use Modules\Recipe\Models\Recipe;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
@@ -34,5 +36,7 @@ class RecipeServiceProvider extends ModuleServiceProvider
         Relation::morphMap([
             'recipe' => Recipe::class,
         ]);
+
+        Ingredient::deleting(KeepIngredientUsedByRecipes::class.'@handle');
     }
 }
