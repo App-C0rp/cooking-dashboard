@@ -4,22 +4,28 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
+use Spatie\EloquentSortable\SortableTrait;
 
 /**
- * Records that staff put in order in the dashboard, by a `sort_order` column.
+ * Records that staff put in order in the dashboard, by a `sort_order` column, with spatie/eloquent-sortable. The
+ * model implements `Spatie\EloquentSortable\Sortable`. A new record goes to the end of the list unless it is given
+ * an order. `ordered()` lists records in order; Filament tables use `->reorderable(Model::SORT_COLUMN)`.
  */
 trait HasSortOrder
 {
+    use SortableTrait;
+
     public const string SORT_COLUMN = 'sort_order';
 
     /**
-     * @param  Builder<static>  $query
+     * @var array{order_column_name: string}
      */
-    #[Scope]
-    protected function ordered(Builder $query): void
+    public array $sortable = [
+        'order_column_name' => self::SORT_COLUMN,
+    ];
+
+    public function shouldSortWhenCreating(): bool
     {
-        $query->orderBy(self::SORT_COLUMN)->orderBy($this->getKeyName());
+        return $this->getAttribute(self::SORT_COLUMN) === null;
     }
 }

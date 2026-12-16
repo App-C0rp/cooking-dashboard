@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Explore\Database\Factories\ReelFactory;
 use Modules\Explore\Models\Concerns\BelongsToRecipe;
+use Spatie\EloquentSortable\Sortable;
 
 /**
  * A short clip on Explore, separate from its recipe's full video, that opens the recipe. Bunny Stream makes its
@@ -20,7 +21,7 @@ use Modules\Explore\Models\Concerns\BelongsToRecipe;
  */
 #[Fillable(['recipe_id', 'video_id', 'video_duration', 'sort_order', 'is_active'])]
 #[UseFactory(ReelFactory::class)]
-class Reel extends Model
+class Reel extends Model implements Sortable
 {
     /** @use HasFactory<ReelFactory> */
     use BelongsToRecipe, HasFactory, HasSortOrder;

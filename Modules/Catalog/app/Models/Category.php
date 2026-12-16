@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Catalog\Database\Factories\CategoryFactory;
+use Spatie\EloquentSortable\Sortable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\Translatable\HasTranslations;
 
@@ -19,7 +20,7 @@ use Spatie\Translatable\HasTranslations;
  */
 #[Fillable(['name', 'description', 'sort_order'])]
 #[UseFactory(CategoryFactory::class)]
-class Category extends Model implements HasMedia
+class Category extends Model implements HasMedia, Sortable
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory, HasImage, HasSortOrder, HasTranslations;

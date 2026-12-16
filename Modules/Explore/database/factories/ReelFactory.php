@@ -22,7 +22,6 @@ class ReelFactory extends Factory
             'recipe_id' => Recipe::factory()->published(),
             'video_id' => fake()->uuid(),
             'video_duration' => fake()->numberBetween(15, 90),
-            'sort_order' => fake()->numberBetween(0, 20),
             'is_active' => true,
         ];
     }
