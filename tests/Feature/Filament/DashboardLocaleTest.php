@@ -17,7 +17,7 @@ it('labels dashboard fields in Arabic', function (): void {
         ->get(route('filament.admin.resources.cuisines.create'), ['Accept-Language' => 'en'])
         ->assertOk()
         ->assertSee('الاسم')
-        ->assertSee('الكتالوج');
+        ->assertSee('البيانات الأساسية');
 });
 
 it('still answers the API in the language the app asks for', function (): void {

@@ -13,13 +13,15 @@ use Modules\Recipe\Models\Recipe;
  */
 class DailyIdeaFactory extends Factory
 {
+    private const int PAST_DAYS = 365;
+
     /**
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
-            'date' => fake()->unique()->dateTimeBetween('-1 year', '-1 day')->format('Y-m-d'),
+            'date' => now()->subDays(fake()->unique()->numberBetween(1, self::PAST_DAYS))->toDateString(),
             'recipe_id' => Recipe::factory()->published(),
             'reason' => ['ar' => fake()->sentence(), 'en' => fake()->sentence()],
         ];

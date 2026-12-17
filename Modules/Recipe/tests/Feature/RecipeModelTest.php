@@ -47,7 +47,7 @@ it('stores steps as a plain list with empty tips as null', function (): void {
 it('labels enums in the current language', function (): void {
     app()->setLocale('ar');
     expect(Difficulty::VeryEasy->getLabel())->toBe('سهل جداً')
-        ->and(Tag::Quick->getLabel())->toBe('مستعجل');
+        ->and(Tag::Quick->getLabel())->toBe('سريع التحضير');
 
     app()->setLocale('en');
     expect(Tag::StreetFood->getLabel())->toBe('Street food');
