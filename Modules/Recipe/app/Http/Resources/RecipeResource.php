@@ -6,6 +6,7 @@ namespace Modules\Recipe\Http\Resources;
 
 use App\Http\Resources\V1\EnumResource;
 use App\Http\Resources\V1\MediaResource;
+use App\Http\Resources\V1\VideoResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Catalog\Http\Resources\CategoryResource;
@@ -39,12 +40,11 @@ class RecipeResource extends JsonResource
             'is_free' => $this->is_free,
             'is_locked' => $isLocked,
             'has_video' => $this->hasVideo(),
-            'video_id' => $isLocked ? null : $this->video_id,
-            'video_duration' => $isLocked ? null : $this->video_duration,
             'steps' => $this->whenHas('steps', fn () => $isLocked ? null : RecipeStepResource::collection($this->steps)),
             'published_at' => $this->published_at,
             'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
+            'video' => $this->when($this->relationLoaded('video'), fn (): ?VideoResource => $isLocked || ! $this->hasVideo() ? null : VideoResource::make($this->resource)),
             'cuisine' => CuisineResource::make($this->whenLoaded('cuisine')),
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
             'ingredients' => RecipeIngredientResource::collection($this->whenLoaded('ingredients')),

@@ -6,8 +6,8 @@ namespace Modules\Recipe\Models;
 
 use App\Models\User;
 use App\Traits\FilterableWithModule;
-use App\Traits\HasBunnyVideo;
 use App\Traits\HasImage;
+use App\Traits\HasVideo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -40,17 +40,17 @@ use Spatie\Translatable\HasTranslations;
  */
 #[Fillable([
     'cuisine_id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty', 'cost', 'tags', 'steps',
-    'video_id', 'video_duration', 'is_free', 'status', 'published_at',
+    'video_path', 'video_duration', 'is_free', 'status', 'published_at',
 ])]
 #[UseFactory(RecipeFactory::class)]
 #[UsePolicy(RecipePolicy::class)]
 class Recipe extends Model implements HasMedia
 {
     /** @use HasFactory<RecipeFactory> */
-    use FilterableWithModule, HasBunnyVideo, HasFactory, HasImage, HasTranslations, SoftDeletes;
+    use FilterableWithModule, HasFactory, HasImage, HasTranslations, HasVideo, SoftDeletes;
 
     /**
-     * A recipe ready in this many minutes or less counts as quick (the مستعجل filter).
+     * A recipe ready in this many minutes or less counts as quick (the quick filter).
      */
     public const int QUICK_COOK_MINUTES = 20;
 
@@ -61,7 +61,7 @@ class Recipe extends Model implements HasMedia
      */
     public const array CARD_COLUMNS = [
         'id', 'cuisine_id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty', 'cost', 'tags',
-        'video_id', 'video_duration', 'is_free', 'status', 'published_at',
+        'video_path', 'video_duration', 'is_free', 'status', 'published_at',
     ];
 
     /**
@@ -136,14 +136,14 @@ class Recipe extends Model implements HasMedia
     }
 
     /**
-     * What a recipe card needs: every column but the steps, with the image and the cuisine.
+     * What a recipe card needs: every column but the steps, with the image, the video and the cuisine.
      *
      * @param  Builder<static>  $query
      */
     #[Scope]
     protected function forCard(Builder $query): void
     {
-        $query->select(self::CARD_COLUMNS)->with(['image', 'cuisine.image']);
+        $query->select(self::CARD_COLUMNS)->with(['image', 'video', 'cuisine.image']);
     }
 
     /**

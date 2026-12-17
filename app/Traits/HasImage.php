@@ -18,7 +18,11 @@ trait HasImage
 
     public const string IMAGE_COLLECTION = 'image';
 
-    public function registerMediaCollections(): void
+    /**
+     * Registers the collection when the model is built rather than in `registerMediaCollections()`, so a model can
+     * use this trait together with `HasVideo`.
+     */
+    public function initializeHasImage(): void
     {
         $this->addMediaCollection(self::IMAGE_COLLECTION)->singleFile();
     }

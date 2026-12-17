@@ -53,7 +53,7 @@ return [
      * The maximum file size of an item in bytes.
      * Adding a larger file will result in an exception.
      */
-    'max_file_size' => 1024 * 1024 * 25, // 25MB
+    'max_file_size' => 1024 * 1024 * 512, // 512MB: the largest video (see `App\Support\Media\Videos`)
 
     /*
      * Uploads whose file name contains any of these extensions will be rejected.

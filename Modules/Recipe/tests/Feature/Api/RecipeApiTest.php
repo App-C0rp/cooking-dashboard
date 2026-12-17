@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Cuisine;
 use Modules\Catalog\Models\Ingredient;
@@ -44,7 +46,7 @@ it('lists recipe cards without steps', function (): void {
         ->assertJsonMissingPath('data.0.steps')
         ->assertJsonStructure(['data' => [[
             'id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty' => ['value', 'label'], 'cost',
-            'tags', 'is_free', 'is_locked', 'has_video', 'video_id', 'video_duration', 'published_at',
+            'tags', 'is_free', 'is_locked', 'has_video', 'published_at',
             'translations', 'image', 'cuisine',
         ]], 'meta']);
 });
@@ -87,17 +89,20 @@ it('filters quick recipes', function (): void {
         ->assertJsonPath('data.*.id', [$quick->id]);
 });
 
-it('filters recipes that have a video', function (): void {
-    $withVideo = Recipe::factory()->published()->create(['video_id' => 'abc-123']);
-    Recipe::factory()->published()->create(['video_id' => null]);
+it('filters recipes that have a video, uploaded or linked', function (): void {
+    Storage::fake('public');
+    $withVideo = Recipe::factory()->published()->create(['video_path' => 'videos/koshari.mp4']);
+    $withUpload = Recipe::factory()->published()->create();
+    $withUpload->addMedia(UploadedFile::fake()->createWithContent('koshari.mp4', 'video'))->toMediaCollection(Recipe::VIDEO_COLLECTION);
+    Recipe::factory()->published()->create(['video_path' => null]);
 
-    $this->getJson('api/v1/recipes?has_video=true')
-        ->assertOk()
-        ->assertJsonPath('data.*.id', [$withVideo->id]);
+    $ids = $this->getJson('api/v1/recipes?has_video=true')->assertOk()->json('data.*.id');
+
+    expect($ids)->toEqualCanonicalizing([$withVideo->id, $withUpload->id]);
 });
 
 it('ignores a false boolean filter', function (string $filter): void {
-    Recipe::factory()->published()->count(2)->create(['video_id' => null, 'cook_minutes' => 60]);
+    Recipe::factory()->published()->count(2)->create(['video_path' => null, 'cook_minutes' => 60]);
 
     $this->getJson("api/v1/recipes?{$filter}=0")
         ->assertOk()
@@ -138,7 +143,7 @@ it('shows a free recipe with its steps, video and ingredients', function (): voi
     $ingredient = Ingredient::factory()->create(['name' => ['ar' => 'طماطم', 'en' => 'Tomato']]);
     $recipe = Recipe::factory()->published()->free()->for(Cuisine::factory())->hasAttached(Category::factory())->create([
         'title' => ['ar' => 'شكشوكة', 'en' => 'Shakshuka'],
-        'video_id' => 'video-1',
+        'video_path' => 'videos/koshari.mp4',
         'video_duration' => 95,
         'steps' => [['text' => ['ar' => 'قطّع الطماطم', 'en' => 'Chop the tomatoes'], 'tip' => null, 'timer_seconds' => 60]],
     ]);
@@ -152,8 +157,7 @@ it('shows a free recipe with its steps, video and ingredients', function (): voi
         ->assertOk()
         ->assertJsonPath('data.title', 'Shakshuka')
         ->assertJsonPath('data.is_locked', false)
-        ->assertJsonPath('data.video_id', 'video-1')
-        ->assertJsonPath('data.video_duration', 95)
+        ->assertJsonPath('data.video', ['url' => Storage::disk('public')->url('videos/koshari.mp4'), 'duration' => 95])
         ->assertJsonPath('data.steps.0.text', 'Chop the tomatoes')
         ->assertJsonPath('data.steps.0.tip', null)
         ->assertJsonPath('data.steps.0.timer_seconds', 60)
@@ -166,15 +170,14 @@ it('shows a free recipe with its steps, video and ingredients', function (): voi
 });
 
 it('locks the steps and video of a paid recipe', function (): void {
-    $recipe = Recipe::factory()->published()->create(['video_id' => 'video-1', 'video_duration' => 95]);
+    $recipe = Recipe::factory()->published()->create(['video_path' => 'videos/koshari.mp4', 'video_duration' => 95]);
 
     $this->getJson("api/v1/recipes/{$recipe->id}")
         ->assertOk()
         ->assertJsonPath('data.is_free', false)
         ->assertJsonPath('data.is_locked', true)
         ->assertJsonPath('data.has_video', true)
-        ->assertJsonPath('data.video_id', null)
-        ->assertJsonPath('data.video_duration', null)
+        ->assertJsonPath('data.video', null)
         ->assertJsonPath('data.steps', null);
 });
 

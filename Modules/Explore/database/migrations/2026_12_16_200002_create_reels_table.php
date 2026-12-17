@@ -13,7 +13,7 @@ return new class extends Migration
         Schema::create('reels', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
-            $table->string('video_id', 64);
+            $table->string('video_path', 1024)->nullable();
             $table->unsignedInteger('video_duration')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_active')->default(true);

@@ -20,7 +20,7 @@ class ReelFactory extends Factory
     {
         return [
             'recipe_id' => Recipe::factory()->published(),
-            'video_id' => fake()->uuid(),
+            'video_path' => 'videos/'.fake()->uuid().'.mp4',
             'video_duration' => fake()->numberBetween(15, 90),
             'is_active' => true,
         ];

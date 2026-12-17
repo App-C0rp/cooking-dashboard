@@ -17,7 +17,7 @@ class ReelController extends Controller
     public function index(): ApiResponse
     {
         return ApiResponse::make(ReelResource::collection(
-            Reel::query()->active()->withPublishedRecipe()->ordered()->paginate(),
+            Reel::query()->active()->withPublishedRecipe()->with('video')->ordered()->paginate(),
         ));
     }
 }
