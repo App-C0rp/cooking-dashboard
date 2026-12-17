@@ -21,7 +21,7 @@ return new class extends Migration
             $table->decimal('cost', 8, 2);
             $table->json('tags');
             $table->json('steps');
-            $table->string('video_id', 64)->nullable();
+            $table->string('video_path', 1024)->nullable();
             $table->unsignedInteger('video_duration')->nullable();
             $table->boolean('is_free')->default(false);
             $table->string('status', 20);

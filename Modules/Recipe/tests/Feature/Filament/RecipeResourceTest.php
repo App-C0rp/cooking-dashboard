@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\VideoSource;
 use App\Models\Admin;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -140,4 +141,85 @@ it('moves a deleted recipe to the trash and restores it', function (): void {
         ->callAction('restore');
 
     expect($recipe->refresh()->trashed())->toBeFalse();
+});
+
+it('uploads a video and reads its length from the file', function (): void {
+    Livewire::test(CreateRecipe::class)
+        ->fillForm([
+            ...validRecipeForm(),
+            'video_source' => VideoSource::Upload,
+            'video' => UploadedFile::fake()->createWithContent('koshari.mp4', file_get_contents(base_path('tests/Fixtures/three-seconds.mp4'))),
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $recipe = Recipe::query()->sole();
+
+    expect($recipe->video_path)->toBeNull()
+        ->and($recipe->video_duration)->toBe(3)
+        ->and($recipe->getFirstMedia(Recipe::VIDEO_COLLECTION))->not->toBeNull();
+});
+
+it('links a video already on the media disk, by path or URL', function (string $input): void {
+    Storage::disk('public')->put('videos/koshari.mp4', 'video');
+
+    Livewire::test(CreateRecipe::class)
+        ->fillForm([...validRecipeForm(), 'video_source' => VideoSource::Link, 'video_path' => $input, 'video_duration' => 95])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Recipe::query()->sole())
+        ->video_path->toBe('videos/koshari.mp4')
+        ->video_duration->toBe(95);
+})->with([
+    'path' => 'videos/koshari.mp4',
+    'URL' => fn (): string => Storage::disk('public')->url('videos/koshari.mp4'),
+]);
+
+it('refuses a linked video that is missing or not a video', function (string $path): void {
+    Storage::disk('public')->put('videos/notes.txt', 'text');
+
+    Livewire::test(CreateRecipe::class)
+        ->fillForm([...validRecipeForm(), 'video_source' => VideoSource::Link, 'video_path' => $path])
+        ->call('create')
+        ->assertHasFormErrors(['video_path']);
+
+    expect(Recipe::query()->count())->toBe(0);
+})->with(['videos/missing.mp4', 'videos/notes.txt']);
+
+it('replaces an uploaded video with a linked one', function (): void {
+    Storage::disk('public')->put('videos/koshari.mp4', 'video');
+    $recipe = Recipe::factory()->create(['video_duration' => 40]);
+    $recipe->addMedia(UploadedFile::fake()->image('old.webp'))->toMediaCollection(Recipe::IMAGE_COLLECTION);
+    $recipe->addMedia(UploadedFile::fake()->createWithContent('old.mp4', 'video'))->toMediaCollection(Recipe::VIDEO_COLLECTION);
+
+    Livewire::test(EditRecipe::class, ['record' => $recipe->getRouteKey()])
+        ->assertFormSet(['video_source' => VideoSource::Upload])
+        ->fillForm(['video_source' => VideoSource::Link, 'video_path' => 'videos/koshari.mp4', 'video_duration' => 95])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($recipe->refresh())
+        ->video_path->toBe('videos/koshari.mp4')
+        ->video_duration->toBe(95)
+        ->and($recipe->getMedia(Recipe::VIDEO_COLLECTION))->toBeEmpty();
+});
+
+it('replaces a linked video with an upload, and clears the link', function (): void {
+    $recipe = Recipe::factory()->create(['video_path' => 'videos/koshari.mp4', 'video_duration' => 95]);
+    $recipe->addMedia(UploadedFile::fake()->image('old.webp'))->toMediaCollection(Recipe::IMAGE_COLLECTION);
+
+    Livewire::test(EditRecipe::class, ['record' => $recipe->getRouteKey()])
+        ->assertFormSet(['video_source' => VideoSource::Link])
+        ->fillForm([
+            'video_source' => VideoSource::Upload,
+            'video' => UploadedFile::fake()->createWithContent('new.mp4', file_get_contents(base_path('tests/Fixtures/three-seconds.mp4'))),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($recipe->refresh())
+        ->video_path->toBeNull()
+        ->video_duration->toBe(3)
+        ->and($recipe->getMedia(Recipe::VIDEO_COLLECTION))->toHaveCount(1);
 });

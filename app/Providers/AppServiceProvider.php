@@ -4,10 +4,17 @@ namespace App\Providers;
 
 use App\Models\Admin;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use League\Flysystem\Filesystem;
+use PlatformCommunity\Flysystem\BunnyCDN\BunnyCDNAdapter;
+use PlatformCommunity\Flysystem\BunnyCDN\BunnyCDNClient;
 use Spatie\Translatable\Facades\Translatable;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDates();
         $this->configureModels();
         $this->configureTranslations();
+        $this->configureStorage();
     }
 
     /**
@@ -56,5 +64,25 @@ class AppServiceProvider extends ServiceProvider
     protected function configureTranslations(): void
     {
         Translatable::allowNullForTranslation();
+    }
+
+    /**
+     * The `bunnycdn` disk driver, for a Bunny Storage zone served through its pull zone (`url`). Production keeps
+     * media there by setting `MEDIA_DISK=bunny`; local development keeps the `public` disk.
+     */
+    protected function configureStorage(): void
+    {
+        Storage::extend('bunnycdn', function (Application $app, array $config): FilesystemAdapter {
+            $adapter = new BunnyCDNAdapter(
+                new BunnyCDNClient(
+                    (string) Arr::get($config, 'storage_zone'),
+                    (string) Arr::get($config, 'api_key'),
+                    (string) Arr::get($config, 'region'),
+                ),
+                (string) Arr::get($config, 'url'),
+            );
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
     }
 }

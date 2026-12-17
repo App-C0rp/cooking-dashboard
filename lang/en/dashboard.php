@@ -2,9 +2,20 @@
 
 return [
     'video' => [
-        'id' => 'Bunny Stream video id',
+        'label' => 'Video',
+        'source' => 'Video source',
+        'sources' => [
+            'upload' => 'Upload a file',
+            'link' => 'Link a file from Bunny',
+        ],
+        'file' => 'Video file',
+        'file_help' => 'MP4, MOV or WebM, up to 512 MB.',
+        'path' => 'File path or URL',
+        'path_help' => 'Upload the file in Bunny first, then paste its path (like videos/koshari.mp4) or its full URL.',
+        'not_a_video' => 'This file is not a video. Accepted formats: MP4, MOV or WebM.',
+        'not_found' => 'There is no file at this path.',
         'duration' => 'Video length (seconds)',
-        'duration_help' => 'Filled from Bunny after saving, once the video has finished encoding.',
+        'duration_help' => 'Worked out from the file.',
     ],
     'delete_blocked' => [
         'title' => 'Not deleted',

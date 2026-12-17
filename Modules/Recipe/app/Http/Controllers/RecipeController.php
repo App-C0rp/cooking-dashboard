@@ -32,7 +32,7 @@ class RecipeController extends Controller
         abort_unless($recipe->isPublished(), 404);
 
         return ApiResponse::make(RecipeResource::make(
-            $recipe->load(['image', 'cuisine.image', 'categories.image', 'ingredients.ingredient']),
+            $recipe->load(['image', 'video', 'cuisine.image', 'categories.image', 'ingredients.ingredient']),
         ));
     }
 }
