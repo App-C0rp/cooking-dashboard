@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Providers;
 
+use App\Support\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Modules\Catalog\Models\Ingredient;
 use Modules\Recipe\Listeners\KeepIngredientUsedByRecipes;
 use Modules\Recipe\Models\Recipe;
-use Nwidart\Modules\Support\ModuleServiceProvider;
 
 /**
  * Recipe: the recipes with their ingredient lines, steps, video and categories.
