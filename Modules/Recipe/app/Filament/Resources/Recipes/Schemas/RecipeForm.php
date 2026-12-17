@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Filament\Resources\Recipes\Schemas;
 
-use App\Filament\Forms\Components\BunnyVideoInputs;
 use App\Filament\Forms\Components\RequiredTranslatableTextInput;
+use App\Filament\Forms\Components\VideoFieldset;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -101,8 +101,8 @@ class RecipeForm
                     ->image()
                     ->required()
                     ->columnSpanFull(),
-                BunnyVideoInputs::videoId(),
-                BunnyVideoInputs::duration(),
+                VideoFieldset::make()
+                    ->columnSpanFull(),
             ]);
     }
 

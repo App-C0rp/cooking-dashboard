@@ -46,6 +46,6 @@ class RecipeFilter extends ModelFilter
             return $this;
         }
 
-        return $this->whereNotNull('video_id');
+        return $this->withVideo();
     }
 }

@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        'bunny' => [
+            'driver' => 'bunnycdn',
+            'storage_zone' => env('BUNNY_STORAGE_ZONE'),
+            'api_key' => env('BUNNY_STORAGE_API_KEY'),
+            'region' => env('BUNNY_STORAGE_REGION', 'de'),
+            'url' => env('BUNNY_STORAGE_URL'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
