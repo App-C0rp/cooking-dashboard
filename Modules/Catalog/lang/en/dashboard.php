@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'navigation_group' => 'Catalog',
+    'navigation_group' => 'Master data',
     'cuisine' => ['singular' => 'Cuisine', 'plural' => 'Cuisines'],
     'category' => ['singular' => 'Category', 'plural' => 'Categories'],
     'ingredient' => ['singular' => 'Ingredient', 'plural' => 'Ingredients'],
