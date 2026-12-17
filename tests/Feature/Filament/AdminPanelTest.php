@@ -12,7 +12,7 @@ it('shows the login page', function () {
 });
 
 it('opens the dashboard for an admin', function () {
-    $this->actingAs(Admin::factory()->create(), 'admin')
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin')
         ->get('admin')
         ->assertOk();
 });

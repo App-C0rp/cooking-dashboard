@@ -13,7 +13,7 @@ use Modules\Explore\Models\Reel;
 use Modules\Recipe\Models\Recipe;
 
 beforeEach(function (): void {
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('lists reels', function (): void {

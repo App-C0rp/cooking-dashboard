@@ -38,6 +38,17 @@ return [
     |
     */
 
+    /*
+    | The first dashboard account, created by `php artisan db:seed --class=SuperAdminSeeder`. There is no default
+    | password: the seeder stops when the email or password is empty.
+    */
+
+    'super_admin' => [
+        'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'email' => env('SUPER_ADMIN_EMAIL'),
+        'password' => env('SUPER_ADMIN_PASSWORD'),
+    ],
+
     'guards' => [
         'web' => [
             'driver' => 'session',

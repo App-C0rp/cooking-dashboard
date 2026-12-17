@@ -12,7 +12,7 @@ use Modules\Catalog\Models\Category;
 
 beforeEach(function (): void {
     Storage::fake('public');
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('lists categories', function (): void {

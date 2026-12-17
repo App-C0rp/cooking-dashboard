@@ -3,6 +3,9 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\BlockedDeleteMessages;
+use App\Models\Admin;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use BezhanSalleh\FilamentShield\Support\Utils;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -18,6 +21,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
 use Nwidart\Modules\Facades\Module;
@@ -28,6 +32,16 @@ class AdminPanelProvider extends PanelProvider
     public function boot(): void
     {
         BlockedDeleteMessages::register();
+        self::allowSuperAdminsEverything();
+    }
+
+    /**
+     * A super admin passes every check without needing each permission. This replaces Shield's `define_via_gate`,
+     * which calls `hasRole()` on any signed-in user, including the app's subscribers, who have no roles.
+     */
+    private static function allowSuperAdminsEverything(): void
+    {
+        Gate::before(fn (object $user): ?bool => $user instanceof Admin && $user->hasRole(Utils::getSuperAdminName()) ? true : null);
     }
 
     public function panel(Panel $panel): Panel
@@ -65,7 +79,8 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->plugin(SpatieTranslatablePlugin::make()->defaultLocales(supportedLocales()->all()));
+            ->plugin(SpatieTranslatablePlugin::make()->defaultLocales(supportedLocales()->all()))
+            ->plugin(FilamentShieldPlugin::make());
 
         collect(Module::allEnabled())->each(fn (NwidartModule $module) => $panel->discoverResources(
             in: "{$module->getAppPath()}/Filament/Resources",

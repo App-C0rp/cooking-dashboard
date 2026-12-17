@@ -2,14 +2,14 @@
 
 return [
     'navigation_group' => 'استكشف',
-    'daily_idea' => ['singular' => 'فكرة اليوم', 'plural' => 'أفكار الأيام'],
-    'reel' => ['singular' => 'ريل', 'plural' => 'الريلز'],
+    'daily_idea' => ['singular' => 'فكرة اليوم', 'plural' => 'أفكار اليوم'],
+    'reel' => ['singular' => 'مقطع قصير', 'plural' => 'المقاطع القصيرة'],
     'fields' => [
         'date' => 'اليوم',
         'recipe' => 'الوصفة',
         'recipe_help' => 'الوصفات المنشورة فقط.',
-        'reason' => 'ليه النهارده؟',
-        'is_active' => 'ظاهر',
-        'is_active_help' => 'اقفله لإخفاء الريل من غير ما تمسحه.',
+        'reason' => 'لماذا اليوم؟',
+        'is_active' => 'معروض',
+        'is_active_help' => 'أوقفه لإخفاء المقطع دون حذفه.',
     ],
 ];

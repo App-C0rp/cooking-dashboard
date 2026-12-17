@@ -13,7 +13,7 @@ use Modules\Recipe\Models\Recipe;
 
 beforeEach(function (): void {
     Storage::fake('public');
-    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 });
 
 it('refuses to delete for good a recipe used as a daily idea, and keeps its image', function (): void {
