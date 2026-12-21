@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Explore\Providers;
 
+use App\Support\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Modules\Explore\Listeners\KeepRecipeUsedByDailyIdeas;
 use Modules\Explore\Models\DailyIdea;
 use Modules\Explore\Models\Reel;
 use Modules\Recipe\Models\Recipe;
-use Nwidart\Modules\Support\ModuleServiceProvider;
 
 /**
  * Explore: the idea of the day (with the past days) and the reels, each pointing to a recipe.
