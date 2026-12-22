@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\FilamentShield\Traits\HasPanelShield;
 use Database\Factories\AdminFactory;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -33,5 +35,25 @@ class Admin extends Authenticatable implements FilamentUser
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(Utils::getSuperAdminName());
+    }
+
+    /**
+     * The admin signed in to the dashboard, if any.
+     */
+    public static function signedIn(): ?self
+    {
+        $admin = Filament::auth()->user();
+
+        return $admin instanceof self ? $admin : null;
+    }
+
+    public function isSignedIn(): bool
+    {
+        return $this->is(self::signedIn());
     }
 }
