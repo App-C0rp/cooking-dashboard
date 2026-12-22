@@ -5,7 +5,6 @@ namespace App\Providers\Filament;
 use App\Filament\Support\BlockedDeleteMessages;
 use App\Models\Admin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use BezhanSalleh\FilamentShield\Support\Utils;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -41,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
      */
     private static function allowSuperAdminsEverything(): void
     {
-        Gate::before(fn (object $user): ?bool => $user instanceof Admin && $user->hasRole(Utils::getSuperAdminName()) ? true : null);
+        Gate::before(fn (object $user): ?bool => $user instanceof Admin && $user->isSuperAdmin() ? true : null);
     }
 
     public function panel(Panel $panel): Panel
