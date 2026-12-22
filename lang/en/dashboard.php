@@ -22,4 +22,18 @@ return [
         'body' => 'This is still used somewhere else. Remove it from there first.',
         'bulk' => '{1} 1 item was not deleted because it is still used somewhere else.|[2,*] :count items were not deleted because they are still used somewhere else.',
     ],
+    'admin' => [
+        'singular' => 'Admin',
+        'plural' => 'Admins',
+        'navigation_group' => 'Administration',
+        'fields' => [
+            'name' => 'Name',
+            'email' => 'Email',
+            'password' => 'Password',
+            'password_help' => 'Leave empty to keep the current password.',
+            'roles' => 'Roles',
+            'roles_own_help' => 'You can\'t change your own roles. Another super admin can.',
+            'created_at' => 'Created',
+        ],
+    ],
 ];
