@@ -94,10 +94,10 @@ real billing error.
   schema change MUST say so explicitly.
 - Product scope: Phase 1 of the 1 EGP/day Orange Egypt food service (Ramadan 2027), per the
   confirmed Ramadan UI screens: Home with the Ramadan card (computed by the API), Chef picks
-  (latest recipes with a chosen tag), Explore by category, the table planner (a query by category
-  or tag, nothing saved) and Favorites. Onboarding, Pick for me, daily ideas and saved tables
+  (latest recipes with a chosen tag), Explore by meal and dish type, the table planner (a query by
+  meal, dish type or tag, nothing saved) and Favorites. Onboarding, Pick for me, daily ideas and saved tables
   are out of scope.
-- Content is recipes and categories. A recipe's video makes it a reel, and `is_featured` puts it
+- Content is recipes, organised by meals, dish types and tags. A recipe's video makes it a reel, and `is_featured` puts it
   in the Home carousel. Ingredient quantities and cost are entered for one person.
 
 ## Development Workflow
@@ -124,4 +124,4 @@ real billing error.
   section, PATCH for wording.
 - `/speckit-analyze` and code review check every feature against these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.0.1 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22
