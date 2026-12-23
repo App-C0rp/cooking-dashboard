@@ -2,15 +2,23 @@
 
 declare(strict_types=1);
 
+use App\Filament\Resources\Admins\AdminResource;
 use App\Models\Admin;
 use App\Models\User;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\ListRoles;
+use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use Database\Seeders\SuperAdminSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
-use Modules\Catalog\Filament\Resources\Cuisines\Pages\ListCuisines;
+use Modules\Recipe\Filament\Resources\Carousels\CarouselResource;
+use Modules\Recipe\Filament\Resources\DishTypes\DishTypeResource;
+use Modules\Recipe\Filament\Resources\Meals\MealResource;
+use Modules\Recipe\Filament\Resources\Meals\Pages\ListMeals;
+use Modules\Recipe\Filament\Resources\Recipes\RecipeResource;
+use Modules\Recipe\Filament\Resources\Tags\TagResource;
 use Modules\Recipe\Models\Recipe;
 use Spatie\Permission\Models\Permission;
 
@@ -18,7 +26,19 @@ it('lets a super admin manage roles and every resource', function (): void {
     $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
 
     Livewire::test(ListRoles::class)->assertOk();
-    Livewire::test(ListCuisines::class)->assertOk();
+    Livewire::test(ListMeals::class)->assertOk();
+});
+
+it('offers only the current dashboard pages', function (): void {
+    expect(array_values(Filament::getPanel('admin')->getResources()))->toEqualCanonicalizing([
+        AdminResource::class,
+        RoleResource::class,
+        RecipeResource::class,
+        MealResource::class,
+        DishTypeResource::class,
+        TagResource::class,
+        CarouselResource::class,
+    ]);
 });
 
 it('keeps an admin without a role out of the dashboard', function (): void {
@@ -31,15 +51,15 @@ it('lets a panel user in, but not into a resource the role does not grant', func
     $this->actingAs(Admin::factory()->panelUser()->create(), 'admin');
 
     $this->get('admin')->assertOk();
-    $this->get('admin/cuisines')->assertForbidden();
+    $this->get('admin/meals')->assertForbidden();
     $this->get('admin/shield/roles')->assertForbidden();
 });
 
 it('opens a resource once the role grants it', function (): void {
     $admin = Admin::factory()->panelUser()->create();
-    $admin->givePermissionTo(Permission::findOrCreate('ViewAny:Cuisine', 'admin'));
+    $admin->givePermissionTo(Permission::findOrCreate('ViewAny:Meal', 'admin'));
 
-    $this->actingAs($admin, 'admin')->get('admin/cuisines')->assertOk();
+    $this->actingAs($admin, 'admin')->get('admin/meals')->assertOk();
 });
 
 it('still answers subscriber checks on the API', function (): void {

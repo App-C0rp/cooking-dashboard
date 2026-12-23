@@ -108,8 +108,9 @@ class VideoFieldset extends Fieldset
     }
 
     /**
-     * Saved from the form only for a linked video, whose length the browser reads. An uploaded video's length comes
-     * from the file (see `VideoUpload`), so a stale value in the form never overwrites it.
+     * Shown greyed out: the admin never types it. Saved from the form only for a linked video, whose length the
+     * browser preview fills in. An uploaded video's length comes from the file (see `VideoUpload`), so a stale value
+     * in the form never overwrites it.
      */
     private function durationInput(): TextInput
     {
@@ -118,8 +119,17 @@ class VideoFieldset extends Fieldset
             ->helperText(__('dashboard.video.duration_help'))
             ->integer()
             ->minValue(1)
-            ->readOnly()
+            ->disabled()
             ->dehydrated(fn (Get $get): bool => self::isSource($get, VideoSource::Link));
+    }
+
+    /**
+     * Whether the form, as filled, gives the record a video: an uploaded file or a link, whichever source is chosen.
+     * Call it from a field next to the fieldset.
+     */
+    public static function hasVideo(Get $get): bool
+    {
+        return self::isSource($get, VideoSource::Upload) ? filled($get('video')) : filled($get('video_path'));
     }
 
     private static function isSource(Get $get, VideoSource $source): bool

@@ -13,7 +13,6 @@ return new class extends Migration
         Schema::create('recipe_ingredients', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('ingredient_id')->nullable()->constrained()->restrictOnDelete();
             $table->json('text');
             $table->decimal('quantity', 8, 2)->nullable();
             $table->string('unit', 20)->nullable();

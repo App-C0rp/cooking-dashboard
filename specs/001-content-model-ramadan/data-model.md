@@ -57,3 +57,23 @@ A recipe must have at least one meal.
 
 ## Explore module
 Removed entirely: `daily_ideas`, `reels`, their models and everything that uses them.
+
+## carousels (added 2026-12-23)
+
+| Column | Type | Rules |
+|---|---|---|
+| id | bigint | |
+| date | date | required, unique: one carousel per day |
+| is_active | boolean | default true |
+| created_at, updated_at | timestamp | |
+
+## carousel_recipes
+
+| Column | Type | Rules |
+|---|---|---|
+| id | bigint | |
+| carousel_id | FK → carousels | cascade |
+| recipe_id | FK → recipes | cascade; indexed; only recipes with a video can be picked |
+| sort_order | int unsigned | order in the carousel |
+
+Unique (`carousel_id`, `recipe_id`).

@@ -115,6 +115,7 @@ Cuisines, the ingredient master list, reels, daily ideas and categories no longe
 - **FR-010**: Cuisines, the ingredient master list, reels, daily ideas and categories MUST be removed from the dashboard, the database and the app's endpoints, together with recipes' cuisine, servings and old tag values.
 - **FR-011**: The existing recipe list and detail endpoints MUST keep working and return the new fields (dish type, meals, tags, cost per person, featured, per-person quantities). New app endpoints are out of scope.
 - **FR-012**: All new dashboard labels MUST be in formal Arabic, with English translations.
+- **FR-013**: The dashboard MUST let admins manage **carousels** (added 2026-12-23): one per date, an ordered list of recipes that have a video, and an active switch. The app later shows the active carousel for today, and nothing when there is none. `is_featured` stays as a separate flag: featured recipes show in the reels section on Explore.
 
 ### Key Entities
 

@@ -12,17 +12,16 @@ return new class extends Migration
     {
         Schema::create('recipes', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('cuisine_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('dish_type_id')->constrained()->restrictOnDelete();
             $table->json('title');
             $table->json('description')->nullable();
             $table->unsignedSmallInteger('cook_minutes');
-            $table->unsignedTinyInteger('servings');
             $table->string('difficulty', 20);
-            $table->decimal('cost', 8, 2);
-            $table->json('tags');
+            $table->decimal('cost_per_person', 8, 2);
             $table->json('steps');
             $table->string('video_path', 1024)->nullable();
             $table->unsignedInteger('video_duration')->nullable();
+            $table->boolean('is_featured')->default(false)->index();
             $table->boolean('is_free')->default(false);
             $table->string('status', 20);
             $table->timestamp('published_at')->nullable();

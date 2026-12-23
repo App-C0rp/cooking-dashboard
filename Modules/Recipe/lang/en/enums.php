@@ -6,16 +6,6 @@ return [
         'easy' => 'Easy',
         'medium' => 'Medium',
     ],
-    'tag' => [
-        'hungry' => 'Hungry',
-        'quick' => 'In a hurry',
-        'sweet' => 'Sweet',
-        'healthy' => 'Healthy',
-        'homestyle' => 'Homestyle',
-        'high_protein' => 'High protein',
-        'spicy' => 'Spicy',
-        'street_food' => 'Street food',
-    ],
     'unit' => [
         'piece' => 'Piece',
         'gram' => 'Gram',

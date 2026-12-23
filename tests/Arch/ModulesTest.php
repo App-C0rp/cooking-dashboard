@@ -7,9 +7,7 @@ declare(strict_types=1);
 | Dependencies only point one way: add a module here when you create it.
 */
 const MODULE_DEPENDENCIES = [
-    'Catalog' => [],
-    'Recipe' => ['Catalog'],
-    'Explore' => ['Recipe'],
+    'Recipe' => [],
 ];
 
 it('declares the dependencies of every module', function (): void {
