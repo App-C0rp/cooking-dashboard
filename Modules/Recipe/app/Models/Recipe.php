@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,33 +20,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Gate;
-use Modules\Catalog\Models\Category;
-use Modules\Catalog\Models\Cuisine;
 use Modules\Recipe\Casts\RecipeSteps;
 use Modules\Recipe\Database\Factories\RecipeFactory;
 use Modules\Recipe\Enums\ContentStatus;
 use Modules\Recipe\Enums\Difficulty;
-use Modules\Recipe\Enums\Tag;
 use Modules\Recipe\Policies\RecipePolicy;
 use Spatie\MediaLibrary\HasMedia;
+use Spatie\Tags\HasTags;
 use Spatie\Translatable\HasTranslations;
 
 /**
  * A full recipe with its ingredient lines, steps and video. Only published recipes reach the app; a recipe that is
  * not free shows its steps and video to subscribers only.
  *
- * `steps` is a list of `{text: {ar, en}, tip: {ar, en}|null, timer_seconds: int|null}` in cooking order.
+ * It has exactly one dish type, one or more meals, and any tags (spatie/laravel-tags). Ingredient quantities and
+ * `cost_per_person` are for one person: the app multiplies them by the number of people. A recipe with a video is a
+ * reel; `is_featured` shows it in the reels section on Explore and needs a video. The Home carousel is separate
+ * (see `Carousel`).
+ *
+ * `steps` is a list of `{text: {ar, en}, timer_seconds: int|null}` in cooking order.
  */
 #[Fillable([
-    'cuisine_id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty', 'cost', 'tags', 'steps',
-    'video_path', 'video_duration', 'is_free', 'status', 'published_at',
+    'dish_type_id', 'title', 'description', 'cook_minutes', 'difficulty', 'cost_per_person', 'steps',
+    'video_path', 'video_duration', 'is_featured', 'is_free', 'status', 'published_at',
 ])]
 #[UseFactory(RecipeFactory::class)]
 #[UsePolicy(RecipePolicy::class)]
 class Recipe extends Model implements HasMedia
 {
     /** @use HasFactory<RecipeFactory> */
-    use FilterableWithModule, HasFactory, HasImage, HasTranslations, HasVideo, SoftDeletes;
+    use FilterableWithModule, HasFactory, HasImage, HasTags, HasTranslations, HasVideo, SoftDeletes;
 
     /**
      * A recipe ready in this many minutes or less counts as quick (the quick filter).
@@ -60,8 +62,8 @@ class Recipe extends Model implements HasMedia
      * @var array<int, string>
      */
     public const array CARD_COLUMNS = [
-        'id', 'cuisine_id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty', 'cost', 'tags',
-        'video_path', 'video_duration', 'is_free', 'status', 'published_at',
+        'id', 'dish_type_id', 'title', 'description', 'cook_minutes', 'difficulty', 'cost_per_person',
+        'video_path', 'video_duration', 'is_featured', 'is_free', 'status', 'published_at',
     ];
 
     /**
@@ -76,12 +78,11 @@ class Recipe extends Model implements HasMedia
     {
         return [
             'cook_minutes' => 'integer',
-            'servings' => 'integer',
             'difficulty' => Difficulty::class,
-            'cost' => 'decimal:2',
-            'tags' => AsEnumCollection::of(Tag::class),
+            'cost_per_person' => 'decimal:2',
             'steps' => RecipeSteps::class,
             'video_duration' => 'integer',
+            'is_featured' => 'boolean',
             'is_free' => 'boolean',
             'status' => ContentStatus::class,
             'published_at' => 'datetime',
@@ -103,19 +104,19 @@ class Recipe extends Model implements HasMedia
     }
 
     /**
-     * @return BelongsTo<Cuisine, $this>
+     * @return BelongsTo<DishType, $this>
      */
-    public function cuisine(): BelongsTo
+    public function dishType(): BelongsTo
     {
-        return $this->belongsTo(Cuisine::class);
+        return $this->belongsTo(DishType::class);
     }
 
     /**
-     * @return BelongsToMany<Category, $this>
+     * @return BelongsToMany<Meal, $this>
      */
-    public function categories(): BelongsToMany
+    public function meals(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class);
+        return $this->belongsToMany(Meal::class);
     }
 
     /**
@@ -136,14 +137,14 @@ class Recipe extends Model implements HasMedia
     }
 
     /**
-     * What a recipe card needs: every column but the steps, with the image, the video and the cuisine.
+     * What a recipe card needs: every column but the steps, with the image, the video, the dish type, the meals and the tags.
      *
      * @param  Builder<static>  $query
      */
     #[Scope]
     protected function forCard(Builder $query): void
     {
-        $query->select(self::CARD_COLUMNS)->with(['image', 'video', 'cuisine.image']);
+        $query->select(self::CARD_COLUMNS)->with(['image', 'video', 'dishType.image', 'meals.image', 'tags']);
     }
 
     /**

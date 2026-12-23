@@ -14,14 +14,14 @@ it('shows the dashboard in Arabic, right to left, whatever the browser prefers',
 
 it('labels dashboard fields in Arabic', function (): void {
     $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin')
-        ->get(route('filament.admin.resources.cuisines.create'), ['Accept-Language' => 'en'])
+        ->get(route('filament.admin.resources.meals.create'), ['Accept-Language' => 'en'])
         ->assertOk()
         ->assertSee('الاسم')
-        ->assertSee('البيانات الأساسية');
+        ->assertSee('الصورة');
 });
 
 it('still answers the API in the language the app asks for', function (): void {
-    $this->getJson('api/v1/cuisines', ['Accept-Language' => 'en'])->assertOk();
+    $this->getJson('api/v1/recipes', ['Accept-Language' => 'en'])->assertOk();
 
     expect(app()->getLocale())->toBe('en');
 });

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Modules\Catalog\Models\Category;
-use Modules\Catalog\Models\Cuisine;
-use Modules\Catalog\Models\Ingredient;
-use Modules\Recipe\Enums\Tag;
 use Modules\Recipe\Enums\Unit;
+use Modules\Recipe\Models\DishType;
+use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
 use Modules\Recipe\Models\RecipeIngredient;
 
@@ -45,39 +43,57 @@ it('lists recipe cards without steps', function (): void {
         ->assertOk()
         ->assertJsonMissingPath('data.0.steps')
         ->assertJsonStructure(['data' => [[
-            'id', 'title', 'description', 'cook_minutes', 'servings', 'difficulty' => ['value', 'label'], 'cost',
-            'tags', 'is_free', 'is_locked', 'has_video', 'published_at',
-            'translations', 'image', 'cuisine',
-        ]], 'meta']);
+            'id', 'title', 'description', 'cook_minutes', 'difficulty' => ['value', 'label'], 'cost_per_person',
+            'is_featured', 'is_free', 'is_locked', 'has_video', 'published_at',
+            'translations', 'image', 'dish_type' => ['id', 'name', 'translations', 'image'],
+            'meals' => [['id', 'name', 'translations', 'image']], 'tags',
+        ]], 'meta'])
+        ->assertJsonMissingPath('data.0.servings')
+        ->assertJsonMissingPath('data.0.cost')
+        ->assertJsonMissingPath('data.0.cuisine')
+        ->assertJsonMissingPath('data.0.categories');
 });
 
-it('filters recipes by category', function (): void {
-    $category = Category::factory()->create();
-    $matching = Recipe::factory()->published()->hasAttached($category)->create();
+it('filters recipes by meal', function (): void {
+    $suhoor = Meal::factory()->create();
+    $matching = Recipe::factory()->published()->hasAttached($suhoor)->create();
     Recipe::factory()->published()->create();
 
-    $this->getJson("api/v1/recipes?category_id={$category->id}")
+    $this->getJson("api/v1/recipes?meal={$suhoor->id}")
         ->assertOk()
         ->assertJsonPath('data.*.id', [$matching->id]);
 });
 
-it('filters recipes by cuisine', function (): void {
-    $cuisine = Cuisine::factory()->create();
-    $matching = Recipe::factory()->published()->for($cuisine)->create();
-    Recipe::factory()->published()->for(Cuisine::factory())->create();
+it('filters recipes by dish type', function (): void {
+    $soup = DishType::factory()->create();
+    $matching = Recipe::factory()->published()->for($soup)->create();
+    Recipe::factory()->published()->create();
 
-    $this->getJson("api/v1/recipes?cuisine_id={$cuisine->id}")
+    $this->getJson("api/v1/recipes?dish_type={$soup->id}")
         ->assertOk()
         ->assertJsonPath('data.*.id', [$matching->id]);
 });
 
-it('filters recipes by mood tag', function (): void {
-    $matching = Recipe::factory()->published()->create(['tags' => [Tag::Sweet, Tag::Healthy]]);
-    Recipe::factory()->published()->create(['tags' => [Tag::Spicy]]);
+it('filters recipes by tag, as the chef picks do', function (): void {
+    $matching = Recipe::factory()->published()->create();
+    $matching->attachTag('شيف لينا');
+    Recipe::factory()->published()->create()->attachTag('مميز');
 
-    $this->getJson('api/v1/recipes?tag='.Tag::Sweet->value)
+    $this->getJson('api/v1/recipes?tag='.$matching->tags->sole()->id)
         ->assertOk()
-        ->assertJsonPath('data.*.id', [$matching->id]);
+        ->assertJsonPath('data.*.id', [$matching->id])
+        ->assertJsonPath('data.0.tags.0.name', 'شيف لينا')
+        ->assertJsonPath('data.0.tags.0.translations.name.ar', 'شيف لينا');
+});
+
+it('filters featured recipes', function (): void {
+    $featured = Recipe::factory()->published()->create(['is_featured' => true, 'video_path' => 'videos/soup.mp4']);
+    Recipe::factory()->published()->create();
+
+    $this->getJson('api/v1/recipes?featured=true')
+        ->assertOk()
+        ->assertJsonPath('data.*.id', [$featured->id])
+        ->assertJsonPath('data.0.is_featured', true);
 });
 
 it('filters quick recipes', function (): void {
@@ -107,7 +123,7 @@ it('ignores a false boolean filter', function (string $filter): void {
     $this->getJson("api/v1/recipes?{$filter}=0")
         ->assertOk()
         ->assertJsonCount(2, 'data');
-})->with(['quick', 'has_video']);
+})->with(['quick', 'has_video', 'featured']);
 
 it('returns an empty list for a filter value that matches nothing', function (string $query): void {
     Recipe::factory()->published()->create();
@@ -116,7 +132,7 @@ it('returns an empty list for a filter value that matches nothing', function (st
         ->assertOk()
         ->assertJsonPath('data', [])
         ->assertJsonPath('meta.total', 0);
-})->with(['category_id=999', 'cuisine_id=abc', 'tag=unknown']);
+})->with(['meal=999', 'dish_type=abc', 'tag=unknown']);
 
 it('paginates recipes and caps the page size', function (): void {
     Recipe::factory()->published()->count(3)->create();
@@ -131,23 +147,24 @@ it('paginates recipes and caps the page size', function (): void {
 });
 
 it('lists recipes in the same number of queries however many there are', function (): void {
-    Recipe::factory()->published()->for(Cuisine::factory())->create();
+    Recipe::factory()->published()->create()->attachTag('مميز');
     $queriesForOneRecipe = countQueries(fn () => $this->getJson('api/v1/recipes')->assertOk());
 
-    Recipe::factory()->published()->for(Cuisine::factory())->count(4)->create();
+    Recipe::factory()->published()->count(4)->create()->each(fn (Recipe $recipe) => $recipe->attachTag('شيف لينا'));
 
     expect(countQueries(fn () => $this->getJson('api/v1/recipes')->assertJsonCount(5, 'data')))->toBe($queriesForOneRecipe);
 });
 
-it('shows a free recipe with its steps, video and ingredients', function (): void {
-    $ingredient = Ingredient::factory()->create(['name' => ['ar' => 'طماطم', 'en' => 'Tomato']]);
-    $recipe = Recipe::factory()->published()->free()->for(Cuisine::factory())->hasAttached(Category::factory())->create([
+it('shows a free recipe with its steps, video, per-person ingredients, dish type, meals and tags', function (): void {
+    $recipe = Recipe::factory()->published()->free()->hasAttached(Meal::factory()->count(2))->create([
         'title' => ['ar' => 'شكشوكة', 'en' => 'Shakshuka'],
         'video_path' => 'videos/koshari.mp4',
         'video_duration' => 95,
-        'steps' => [['text' => ['ar' => 'قطّع الطماطم', 'en' => 'Chop the tomatoes'], 'tip' => null, 'timer_seconds' => 60]],
+        'cost_per_person' => 22.5,
+        'steps' => [['text' => ['ar' => 'قطّع الطماطم', 'en' => 'Chop the tomatoes'], 'timer_seconds' => 60]],
     ]);
-    RecipeIngredient::factory()->for($recipe)->for($ingredient)->create([
+    $recipe->attachTag('شيف لينا');
+    RecipeIngredient::factory()->for($recipe)->create([
         'text' => ['ar' => '٢ طماطم', 'en' => '2 tomatoes'],
         'quantity' => 2,
         'unit' => Unit::Piece,
@@ -159,14 +176,18 @@ it('shows a free recipe with its steps, video and ingredients', function (): voi
         ->assertJsonPath('data.is_locked', false)
         ->assertJsonPath('data.video', ['url' => Storage::disk('public')->url('videos/koshari.mp4'), 'duration' => 95])
         ->assertJsonPath('data.steps.0.text', 'Chop the tomatoes')
-        ->assertJsonPath('data.steps.0.tip', null)
+        ->assertJsonMissingPath('data.steps.0.tip')
         ->assertJsonPath('data.steps.0.timer_seconds', 60)
         ->assertJsonPath('data.steps.0.translations.text.ar', 'قطّع الطماطم')
         ->assertJsonPath('data.ingredients.0.text', '2 tomatoes')
         ->assertJsonPath('data.ingredients.0.unit.value', Unit::Piece->value)
-        ->assertJsonPath('data.ingredients.0.ingredient.name', 'Tomato')
-        ->assertJsonCount(1, 'data.categories')
-        ->assertJsonStructure(['data' => ['cuisine' => ['id', 'name']]]);
+        ->assertJsonPath('data.ingredients.0.quantity', '2.00')
+        ->assertJsonMissingPath('data.ingredients.0.ingredient')
+        ->assertJsonPath('data.cost_per_person', '22.50')
+        ->assertJsonPath('data.dish_type.id', $recipe->dish_type_id)
+        ->assertJsonCount(2, 'data.meals')
+        ->assertJsonCount(1, 'data.tags')
+        ->assertJsonStructure(['data' => ['dish_type' => ['id', 'name', 'translations', 'image']]]);
 });
 
 it('locks the steps and video of a paid recipe', function (): void {
@@ -198,4 +219,15 @@ it('returns not found for a draft, deleted or missing recipe', function (int $re
     'draft' => fn (): int => Recipe::factory()->create()->id,
     'deleted' => fn (): int => tap(Recipe::factory()->published()->create())->delete()->id,
     'missing' => 999,
+]);
+
+it('no longer serves the removed endpoints', function (string $uri): void {
+    $this->getJson($uri)->assertNotFound();
+})->with([
+    'api/v1/categories',
+    'api/v1/categories/1',
+    'api/v1/cuisines',
+    'api/v1/daily-ideas',
+    'api/v1/daily-ideas/today',
+    'api/v1/reels',
 ]);

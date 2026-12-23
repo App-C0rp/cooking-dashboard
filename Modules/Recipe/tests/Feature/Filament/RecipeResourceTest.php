@@ -7,17 +7,16 @@ use App\Models\Admin;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
-use Modules\Catalog\Models\Category;
-use Modules\Catalog\Models\Cuisine;
-use Modules\Catalog\Models\Ingredient;
 use Modules\Recipe\Enums\ContentStatus;
 use Modules\Recipe\Enums\Difficulty;
-use Modules\Recipe\Enums\Tag;
 use Modules\Recipe\Enums\Unit;
 use Modules\Recipe\Filament\Resources\Recipes\Pages\CreateRecipe;
 use Modules\Recipe\Filament\Resources\Recipes\Pages\EditRecipe;
 use Modules\Recipe\Filament\Resources\Recipes\Pages\ListRecipes;
+use Modules\Recipe\Models\DishType;
+use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
+use Spatie\Tags\Tag;
 
 beforeEach(function (): void {
     Storage::fake('public');
@@ -31,10 +30,11 @@ function validRecipeForm(): array
 {
     return [
         'title' => 'شكشوكة بالجبنة الرومي',
+        'dish_type_id' => DishType::factory()->create()->id,
+        'meals' => [Meal::factory()->create()->id],
         'cook_minutes' => 20,
-        'servings' => 2,
         'difficulty' => Difficulty::Easy,
-        'cost' => 45,
+        'cost_per_person' => 22.5,
         'image' => UploadedFile::fake()->image('shakshuka.webp'),
         'status' => ContentStatus::Draft,
         'ingredients' => [],
@@ -42,61 +42,110 @@ function validRecipeForm(): array
     ];
 }
 
-it('lists recipes, including their cuisine', function (): void {
-    $recipes = Recipe::factory()->count(3)->for(Cuisine::factory())->create();
+it('lists recipes with their dish type, meals and tags', function (): void {
+    $recipes = Recipe::factory()->count(3)->hasAttached(Meal::factory())->create();
+    $recipes->first()->attachTag('شيف لينا');
 
     Livewire::test(ListRecipes::class)
         ->assertOk()
         ->assertCanSeeTableRecords($recipes);
 });
 
-it('creates a full recipe with its categories, ingredient lines and steps', function (): void {
-    $cuisine = Cuisine::factory()->create();
-    $category = Category::factory()->create();
-    $eggs = Ingredient::factory()->create();
+it('creates a full recipe with its meals, tags, per-person ingredient lines and steps', function (): void {
+    $dishType = DishType::factory()->create();
+    $meals = Meal::factory()->count(2)->create();
+    $existingTag = Tag::findOrCreate('مميز');
 
     Livewire::test(CreateRecipe::class)
         ->fillForm([
             ...validRecipeForm(),
-            'cuisine_id' => $cuisine->id,
-            'categories' => [$category->id],
-            'tags' => [Tag::Quick->value, Tag::Homestyle->value],
+            'dish_type_id' => $dishType->id,
+            'meals' => $meals->modelKeys(),
+            'tags' => ['مميز', 'شيف لينا'],
             'ingredients' => [
-                ['text' => 'بيض', 'quantity' => 4, 'unit' => Unit::Piece->value, 'ingredient_id' => $eggs->id],
-                ['text' => 'ملح وفلفل', 'quantity' => null, 'unit' => Unit::ToTaste->value, 'ingredient_id' => null],
+                ['text' => 'بيض', 'quantity' => 2, 'unit' => Unit::Piece->value],
+                ['text' => 'ملح وفلفل', 'quantity' => null, 'unit' => Unit::ToTaste->value],
             ],
             'steps' => [
-                ['text' => ['ar' => 'سخّن الزيت', 'en' => 'Heat the oil'], 'tip' => ['ar' => null, 'en' => null], 'timer_seconds' => 180],
+                ['text' => ['ar' => 'سخّن الزيت', 'en' => 'Heat the oil'], 'timer_seconds' => 180],
             ],
         ])
         ->call('create')
         ->assertHasNoFormErrors();
 
-    $recipe = Recipe::query()->with(['categories', 'ingredients'])->sole();
+    $recipe = Recipe::query()->with(['meals', 'tags', 'ingredients'])->sole();
 
     expect($recipe)
         ->getTranslation('title', 'ar')->toBe('شكشوكة بالجبنة الرومي')
-        ->cuisine_id->toBe($cuisine->id)
-        ->tags->all()->toBe([Tag::Quick, Tag::Homestyle])
-        ->steps->toBe([['text' => ['ar' => 'سخّن الزيت', 'en' => 'Heat the oil'], 'tip' => null, 'timer_seconds' => 180]])
-        ->and($recipe->categories->modelKeys())->toBe([$category->id])
+        ->dish_type_id->toBe($dishType->id)
+        ->cost_per_person->toBe('22.50')
+        ->is_featured->toBeFalse()
+        ->steps->toBe([['text' => ['ar' => 'سخّن الزيت', 'en' => 'Heat the oil'], 'timer_seconds' => 180]])
+        ->and($recipe->meals->modelKeys())->toEqualCanonicalizing($meals->modelKeys())
+        ->and($recipe->tags->pluck('name')->all())->toEqualCanonicalizing(['مميز', 'شيف لينا'])
+        ->and($recipe->tags->modelKeys())->toContain($existingTag->id)
+        ->and(Tag::query()->count())->toBe(2)
         ->and($recipe->ingredients->map(fn ($line): string => $line->getTranslation('text', 'ar'))->all())->toBe(['بيض', 'ملح وفلفل'])
-        ->and($recipe->ingredients->first()->ingredient_id)->toBe($eggs->id)
+        ->and($recipe->ingredients->first()->quantity)->toBe('2.00')
         ->and($recipe->getFirstMedia(Recipe::IMAGE_COLLECTION))->not->toBeNull();
 });
 
-it('requires the Arabic title, the image and the numbers', function (): void {
+it('requires the Arabic title, the image, the dish type, a meal and the numbers', function (): void {
     Livewire::test(CreateRecipe::class)
-        ->fillForm(['title' => null, 'cook_minutes' => null, 'servings' => null, 'cost' => null, 'difficulty' => null])
+        ->fillForm(['title' => null, 'cook_minutes' => null, 'cost_per_person' => null, 'difficulty' => null])
         ->call('create')
-        ->assertHasFormErrors(['title', 'image', 'cook_minutes', 'servings', 'cost', 'difficulty']);
+        ->assertHasFormErrors(['title', 'image', 'dish_type_id', 'meals', 'cook_minutes', 'cost_per_person', 'difficulty']);
+});
+
+it('accepts a cost of 0 and refuses a negative one', function (float $cost, bool $valid): void {
+    $form = Livewire::test(CreateRecipe::class)
+        ->fillForm([...validRecipeForm(), 'cost_per_person' => $cost])
+        ->call('create');
+
+    $valid ? $form->assertHasNoFormErrors() : $form->assertHasFormErrors(['cost_per_person']);
+})->with([
+    'free to make' => [0, true],
+    'negative' => [-1, false],
+]);
+
+it('refuses an ingredient quantity of 0 or less, and allows an empty one', function (?float $quantity, bool $valid): void {
+    $form = Livewire::test(CreateRecipe::class)
+        ->fillForm([...validRecipeForm(), 'ingredients' => [['text' => 'بيض', 'quantity' => $quantity, 'unit' => Unit::Piece->value]]])
+        ->call('create');
+
+    $valid ? $form->assertHasNoErrors() : $form->assertHasErrors(['data.ingredients.0.quantity']);
+})->with([
+    'empty' => [null, true],
+    'positive' => [0.25, true],
+    'zero' => [0, false],
+    'negative' => [-2, false],
+]);
+
+it('filters the table by dish type, meal, tag, featured and video', function (): void {
+    $soup = DishType::factory()->create();
+    $suhoor = Meal::factory()->create();
+    $matching = Recipe::factory()->for($soup)->hasAttached($suhoor)->create([
+        'is_featured' => true,
+        'video_path' => 'videos/soup.mp4',
+    ]);
+    $matching->attachTag('شيف لينا');
+    $other = Recipe::factory()->create();
+
+    Livewire::test(ListRecipes::class)
+        ->filterTable('dish_type', $soup->id)
+        ->filterTable('meals', [$suhoor->id])
+        ->filterTable('tags', [Tag::findFromString('شيف لينا')->id])
+        ->filterTable('is_featured', true)
+        ->filterTable('has_video', true)
+        ->assertCanSeeTableRecords([$matching])
+        ->assertCanNotSeeTableRecords([$other]);
 });
 
 it('requires the Arabic text of every ingredient line, even while English is being edited', function (): void {
     Livewire::test(CreateRecipe::class)
         ->fillForm(validRecipeForm())
         ->set('activeLocale', 'en')
-        ->fillForm(['ingredients' => [['text' => 'Eggs', 'quantity' => 4, 'unit' => Unit::Piece->value, 'ingredient_id' => null]]])
+        ->fillForm(['ingredients' => [['text' => 'Eggs', 'quantity' => 4, 'unit' => Unit::Piece->value]]])
         ->call('create')
         ->assertHasErrors(['data.ingredients.0.text']);
 
@@ -107,7 +156,7 @@ it('requires the Arabic text of every step', function (): void {
     Livewire::test(CreateRecipe::class)
         ->fillForm([
             ...validRecipeForm(),
-            'steps' => [['text' => ['ar' => null, 'en' => 'Heat the oil'], 'tip' => ['ar' => null, 'en' => null], 'timer_seconds' => null]],
+            'steps' => [['text' => ['ar' => null, 'en' => 'Heat the oil'], 'timer_seconds' => null]],
         ])
         ->call('create')
         ->assertHasErrors(['data.steps.0.text.ar']);
@@ -175,6 +224,12 @@ it('links a video already on the media disk, by path or URL', function (string $
     'path' => 'videos/koshari.mp4',
     'URL' => fn (): string => Storage::disk('public')->url('videos/koshari.mp4'),
 ]);
+
+it('shows the video length greyed out, for either source', function (VideoSource $source): void {
+    Livewire::test(CreateRecipe::class)
+        ->fillForm(['video_source' => $source])
+        ->assertFormFieldDisabled('video_duration');
+})->with([VideoSource::Upload, VideoSource::Link]);
 
 it('refuses a linked video that is missing or not a video', function (string $path): void {
     Storage::disk('public')->put('videos/notes.txt', 'text');

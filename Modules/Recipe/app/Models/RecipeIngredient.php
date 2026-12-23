@@ -10,16 +10,15 @@ use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Catalog\Models\Ingredient;
 use Modules\Recipe\Database\Factories\RecipeIngredientFactory;
 use Modules\Recipe\Enums\Unit;
 use Spatie\Translatable\HasTranslations;
 
 /**
- * One line of a recipe's ingredients checklist. `ingredient_id` links it to the master ingredient for Pick for me;
- * it is empty for lines that should not count, like salt and oil. `quantity` is for the recipe's base servings.
+ * One line of a recipe's ingredients checklist. `quantity` is for one person: the app multiplies it by the number of
+ * people.
  */
-#[Fillable(['ingredient_id', 'text', 'quantity', 'unit', 'sort_order'])]
+#[Fillable(['text', 'quantity', 'unit', 'sort_order'])]
 #[UseFactory(RecipeIngredientFactory::class)]
 #[WithoutTimestamps]
 class RecipeIngredient extends Model
@@ -50,13 +49,5 @@ class RecipeIngredient extends Model
     public function recipe(): BelongsTo
     {
         return $this->belongsTo(Recipe::class);
-    }
-
-    /**
-     * @return BelongsTo<Ingredient, $this>
-     */
-    public function ingredient(): BelongsTo
-    {
-        return $this->belongsTo(Ingredient::class);
     }
 }
