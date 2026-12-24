@@ -61,14 +61,16 @@ class RecipeForm
                     ->label(__('recipe::dashboard.fields.dish_type'))
                     ->relationship('dishType', 'name', fn (Builder $query): Builder => $query->ordered())
                     ->getOptionLabelFromRecordUsing(fn (Model $dishType): string => $dishType->name)
-                    ->preload()
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive()
                     ->required(),
                 Select::make('meals')
                     ->label(__('recipe::dashboard.fields.meals'))
                     ->relationship('meals', 'name', fn (Builder $query): Builder => $query->ordered())
                     ->getOptionLabelFromRecordUsing(fn (Model $meal): string => $meal->name)
                     ->multiple()
-                    ->preload()
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive()
                     ->required(),
                 TextInput::make('cook_minutes')
                     ->label(__('recipe::dashboard.fields.cook_minutes'))
