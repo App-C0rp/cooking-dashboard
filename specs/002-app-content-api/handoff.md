@@ -7,7 +7,7 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 | PR | Tasks | State |
 |---|---|---|
 | 1. Slugs for tags and meals | T003–T012 | **Merged** (#17 into `develop`, #18 into `main`) |
-| 2. Ramadan card | T001, T002, T013–T020 | **Paused by the user, work in progress** on branch `feature/ramadan-card` |
+| 2. Ramadan card | T001, T002, T013–T020 | **Done**, PR into `develop` from `feature/ramadan-card` |
 | 3. Recipe filters (tags, meal slug, upcoming meal, search, video length) | T023, T024, T026, T028–T030 | Not started |
 | 4. Carousel and dish types endpoints | T021, T022, T025, T027 | Not started |
 | 5. API docs (Scramble) | T031, T032 | Not started |
@@ -18,13 +18,12 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 - `composer.json`: `ext-calendar` and `islamic-network/prayer-times` ^1.0.29.
 - New module `Modules/Ramadan` (tier 3, depends on nothing): config (`ramadan.start_date`, `ramadan.days`, Cairo coordinates; time zone is `app.local_timezone`), `RamadanMeal` enum (`iftar`, `suhoor`) with labels, `Support/RamadanClock`, `ShowRamadanCardController` + `RamadanCardResource`, route `GET /api/v1/ramadan`. `Ramadan` added to `MODULE_DEPENDENCIES` in `tests/Arch/ModulesTest.php`.
 - `.env.example`: `RAMADAN_START_DATE=2027-02-08`, `RAMADAN_DAYS=30`.
-- Tests: `Modules/Ramadan/tests/Unit/RamadanClockTest.php`, `Modules/Ramadan/tests/Feature/RamadanCardApiTest.php`. **19 of 20 pass.**
+- Tests: `Modules/Ramadan/tests/Unit/RamadanClockTest.php`, `Modules/Ramadan/tests/Feature/RamadanCardApiTest.php`. All 20 pass; the full suite passes (232 tests).
 
-### The failing test, and what to do next on PR 2
+### Notes for PR 3
 
-`RamadanCardApiTest` › "returns the day, the upcoming meal and its time in UTC" expects `upcoming_meal.label` = `الإفطار` but gets `Iftar`. The request sends no `Accept-Language` header; `App\Http\Middleware\SetLocale` sets the API locale with `$request->getPreferredLanguage(supportedLocales())`, which picked English here. Decide whether the test should send `Accept-Language: ar` (check how `Modules/Recipe/tests/Feature/Api/RecipeApiTest.php` handles labels) or whether the API's default language is wrong; don't change the middleware without asking the user, because it affects every endpoint.
-
-Then: run the full suite and Pint, mark T001, T002, T013–T020 done in tasks.md, open the PR into `develop` with deploy notes (the server needs PHP's `calendar` extension, usually already on with `php8.5-common`; set `RAMADAN_START_DATE`; run `config:cache`).
+- The Laravel test client sends `Accept-Language: en-us,en;q=0.5` by default, so API tests that check Arabic labels must send `Accept-Language: ar`.
+- PR 3 makes `Recipe` depend on `Ramadan` (the `upcoming_meal` filter): set `'Recipe' => ['Ramadan']` in `MODULE_DEPENDENCIES` then (task T014 lists the final graph).
 
 ## Decisions made in chat (not all are in the other files)
 

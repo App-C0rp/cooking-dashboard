@@ -11,7 +11,7 @@ beforeEach(function (): void {
 it('returns the day, the upcoming meal and its time in UTC', function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-02-10 15:00', 'Africa/Cairo'));
 
-    $response = $this->getJson('api/v1/ramadan')
+    $response = $this->getJson('api/v1/ramadan', ['Accept-Language' => 'ar'])
         ->assertOk()
         ->assertExactJsonStructure(['data' => ['is_ramadan', 'day', 'upcoming_meal' => ['value', 'label'], 'upcoming_meal_at']])
         ->assertJsonPath('data.is_ramadan', true)
