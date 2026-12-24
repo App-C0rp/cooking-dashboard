@@ -14,6 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * locked video.
  *
  * @mixin HasVideo
+ *
+ * @property-read int|null $video_duration
  */
 class VideoResource extends JsonResource
 {

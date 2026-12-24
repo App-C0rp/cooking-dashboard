@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use League\Flysystem\Filesystem;
@@ -36,6 +37,16 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
         $this->configureTranslations();
         $this->configureStorage();
+        $this->configureApiDocs();
+    }
+
+    /**
+     * Scramble's API docs (`/docs/api`) are open locally; elsewhere only to an admin signed in to the dashboard,
+     * which uses the `admin` guard, not the default one.
+     */
+    protected function configureApiDocs(): void
+    {
+        Gate::define('viewApiDocs', fn (mixed $user = null): bool => auth('admin')->check());
     }
 
     /**
