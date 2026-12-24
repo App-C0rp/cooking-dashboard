@@ -76,10 +76,10 @@ description: "Task list for the app content endpoints of the Ramadan app"
 ## Phase 5: US3, chef picks follow the upcoming meal (P1)
 
 ### Tests
-- [ ] T023 [P] [US3] Extend `Modules/Recipe/tests/Feature/Api/RecipeApiTest.php`: `tags=lina` by slug; two slugs match any, each recipe once; blank and repeated slugs ignored; unknown slug → empty; renamed tag still matches; `meal=iftar` by slug; `upcoming_meal=1` at 15:00 → iftar only, at 21:00 → suhoor only; no meal with the slug → empty; without `upcoming_meal` the time never changes the list; the old `tag` id filter is gone
+- [x] T023 [P] [US3] Extend `Modules/Recipe/tests/Feature/Api/RecipeApiTest.php`: `tags=lina` by slug; two slugs match any, each recipe once; blank and repeated slugs ignored; unknown slug → empty; renamed tag still matches; `meal=iftar` by slug; `upcoming_meal=1` at 15:00 → iftar only, at 21:00 → suhoor only; no meal with the slug → empty; without `upcoming_meal` the time never changes the list; the old `tag` id filter is gone
 
 ### Implementation
-- [ ] T024 [US3] Update `Modules/Recipe/app/ModelFilters/RecipeFilter.php` (research R5): replace `tag` with `tags` (slugs, any), make `meal` take a slug, add `upcomingMeal` reading `RamadanClock`; update its docblock
+- [x] T024 [US3] Update `Modules/Recipe/app/ModelFilters/RecipeFilter.php` (research R5): replace `tag` with `tags` (slugs, any), make `meal` take a slug, add `upcomingMeal` reading `RamadanMeal::upcoming()` (standards §4.3: other modules may use an enum, not `Support/`); update its docblock
 
 ---
 
@@ -87,11 +87,11 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 ### Tests
 - [ ] T025 [P] [US4] `Modules/Recipe/tests/Feature/Api/DishTypeApiTest.php`: every dish type in order with name and image, no meals
-- [ ] T026 [P] [US4] Extend `RecipeApiTest.php`: reels with `featured=1&has_video=1&per_page=2` page 2, 2, 1 newest first; drafts and featured recipes without a video left out; a locked reel has `video.url` null and `video.duration` set. Update the existing locked-video expectations in `RecipeApiTest.php` and `RecipeVideoTest.php`
+- [x] T026 [P] [US4] Extend `RecipeApiTest.php`: reels with `featured=1&has_video=1&per_page=2` page 2, 2, 1 newest first; drafts and featured recipes without a video left out; a locked reel has `video.url` null and `video.duration` set. Update the existing locked-video expectations in `RecipeApiTest.php` and `RecipeVideoTest.php`
 
 ### Implementation
 - [ ] T027 [US4] Create `Modules/Recipe/app/Http/Controllers/DishTypeController.php` (`index` only: ordered, with `image`) and route `GET v1/dish-types`
-- [ ] T028 [US4] Change `video` in `RecipeResource.php` to be present whenever the recipe has a video, and give `VideoResource` a null `url` when locked (research R8)
+- [x] T028 [US4] Change `video` in `RecipeResource.php` to be present whenever the recipe has a video, and give `VideoResource` a null `url` when locked (research R8)
 
 ---
 
@@ -99,8 +99,8 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 The user chose the plain filter on 2026-12-24 (research R6); Scout comes with Meilisearch later.
 
-- [ ] T029 [P] [US5] Extend `RecipeApiTest.php`: Arabic title, English title, an ingredient's text; drafts excluded; combined with `tags` and `meal`; one character or spaces ignored; no match → empty
-- [ ] T030 [US5] Add `search` to `RecipeFilter.php`: trimmed, at least 2 characters, `%` and `_` escaped, bound `LIKE` through `whereAny(translatedSearchColumns(…))` on the title and, through `orWhereHas('ingredients')`, on the ingredient text
+- [x] T029 [P] [US5] Extend `RecipeApiTest.php`: Arabic title, English title, an ingredient's text; drafts excluded; combined with `tags` and `meal`; one character or spaces ignored; no match → empty
+- [x] T030 [US5] Add `search` to `RecipeFilter.php`: trimmed, at least 2 characters, `%` and `_` escaped, bound `LIKE` through `whereAny(translatedSearchColumns(…))` on the title and, through `orWhereHas('ingredients')`, on the ingredient text
 
 ---
 

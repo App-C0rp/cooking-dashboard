@@ -13,7 +13,7 @@ use Modules\Recipe\Models\Recipe;
 
 /**
  * A recipe as a card (lists load it without `steps`) or in full (the recipe page). When the user may not see the
- * recipe's content (see `RecipePolicy::viewContent()`), `is_locked` is true and the steps and video are `null`.
+ * recipe's content (see `RecipePolicy::viewContent()`), `is_locked` is true, the steps are `null` and the video keeps only its length (`url` is `null`).
  * `cost_per_person` and the ingredient quantities are for one person.
  *
  * @mixin Recipe
@@ -42,7 +42,11 @@ class RecipeResource extends JsonResource
             'published_at' => $this->published_at,
             'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
-            'video' => $this->when($this->relationLoaded('video'), fn (): ?VideoResource => $isLocked || ! $this->hasVideo() ? null : VideoResource::make($this->resource)),
+            'video' => $this->when($this->relationLoaded('video'), fn (): ?VideoResource => match (true) {
+                ! $this->hasVideo() => null,
+                $isLocked => VideoResource::withoutUrl($this->resource),
+                default => VideoResource::make($this->resource),
+            }),
             'dish_type' => DishTypeResource::make($this->whenLoaded('dishType')),
             'meals' => MealResource::collection($this->whenLoaded('meals')),
             'tags' => TagResource::collection($this->whenLoaded('tags')),

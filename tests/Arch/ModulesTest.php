@@ -8,7 +8,7 @@ declare(strict_types=1);
 */
 const MODULE_DEPENDENCIES = [
     'Ramadan' => [],
-    'Recipe' => [],
+    'Recipe' => ['Ramadan'],
 ];
 
 it('declares the dependencies of every module', function (): void {
