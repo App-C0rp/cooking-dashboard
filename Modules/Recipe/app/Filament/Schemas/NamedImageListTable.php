@@ -8,6 +8,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -17,7 +18,10 @@ use Filament\Tables\Table;
  */
 class NamedImageListTable
 {
-    public static function configure(Table $table, DeleteAction $deleteAction): Table
+    /**
+     * @param  array<int, Column>  $extraColumns  shown after the name (a meal's slug)
+     */
+    public static function configure(Table $table, DeleteAction $deleteAction, array $extraColumns = []): Table
     {
         $model = $table->getModel();
 
@@ -29,6 +33,7 @@ class NamedImageListTable
                 TextColumn::make('name')
                     ->label(__('recipe::dashboard.fields.name'))
                     ->searchable(translatedSearchColumns('name')),
+                ...$extraColumns,
                 TextColumn::make('recipes_count')
                     ->label(__('recipe::dashboard.fields.recipes_count'))
                     ->counts('recipes'),

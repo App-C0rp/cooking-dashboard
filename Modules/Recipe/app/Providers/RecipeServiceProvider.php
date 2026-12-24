@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace Modules\Recipe\Providers;
 
 use App\Support\ModuleServiceProvider;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Support\Facades\Gate;
+use Modules\Recipe\Console\FillSlugsCommand;
 use Modules\Recipe\Listeners\KeepDishTypeUsedByRecipes;
 use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
-use Modules\Recipe\Policies\TagPolicy;
-use Spatie\Tags\Tag;
 
 /**
  * Recipe: the recipes with their ingredient lines, steps and video, and what organises them: meals, dish types and
@@ -28,6 +25,13 @@ class RecipeServiceProvider extends ModuleServiceProvider
     protected string $name = 'Recipe';
 
     protected string $nameLower = 'recipe';
+
+    /**
+     * @var array<int, class-string>
+     */
+    protected array $commands = [
+        FillSlugsCommand::class,
+    ];
 
     /**
      * @var array<int, class-string>
@@ -47,20 +51,5 @@ class RecipeServiceProvider extends ModuleServiceProvider
         ]);
 
         DishType::deleting(KeepDishTypeUsedByRecipes::class.'@handle');
-
-        $this->bootTags();
-    }
-
-    /**
-     * Tags come from spatie/laravel-tags, so their recipes relation and their policy are registered here.
-     */
-    private function bootTags(): void
-    {
-        Tag::resolveRelationUsing(
-            'recipes',
-            fn (Tag $tag): MorphToMany => $tag->morphedByMany(Recipe::class, 'taggable'),
-        );
-
-        Gate::policy(Tag::class, TagPolicy::class);
     }
 }

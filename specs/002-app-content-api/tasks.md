@@ -21,7 +21,7 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 - [ ] T001 Add `calendar` to `docker-php-ext-install` in `../docker/develop/Dockerfile` and to `PHP_EXTENSIONS` in `.github/workflows/ci.yaml`; rebuild the `cooking-app` image, after asking, and check `php -m | grep calendar` (research R1)
 - [ ] T002 Install `islamic-network/prayer-times` (1.0.29) and add `"ext-calendar": "*"` to `require` in `composer.json`; check `composer audit` (research R1)
-- [ ] T003 Publish `config/tags.php` (`php artisan vendor:publish --tag=tags-config`) and set `tag_model` to `Modules\Recipe\Models\Tag` (research R4)
+- [x] T003 Publish `config/tags.php` (`php artisan vendor:publish --tag=tags-config`) and set `tag_model` to `Modules\Recipe\Models\Tag` (research R4)
 
 ---
 
@@ -29,15 +29,15 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 **Slugs** (PR 1). Tag and meal slugs are what the app and the code use instead of ids.
 
-- [ ] T004 [P] Create `Modules/Recipe/tests/Feature/Filament/SlugTest.php`, written first: a tag and a meal are refused without a slug, with a taken slug, or with `Lina`, `لينا`, `lina_1`; renaming a tag keeps its slug; a tag typed into the recipe form gets `lina` from the English name, `tag` from an Arabic-only name, and `lina-2` when `lina` is taken
-- [ ] T005 Create `database/migrations/…_change_tags_slug_to_string.php`: `tags.slug` from `json` to a unique `string(100)`, keeping each row's old text (data-model.md: tags.slug; research R10). Never edit the published migration: production has run it
-- [ ] T006 Create `Modules/Recipe/database/migrations/…_add_slug_to_meals_table.php`: a nullable unique `slug` `string(100)` after `name_ar` (data-model.md: meals.slug)
-- [ ] T007 Create `Modules/Recipe/app/Models/Tag.php` extending `Spatie\Tags\Tag`: `$translatable = ['name']`, an empty `bootHasSlug()`, and a `creating` hook that fills an empty slug from the English, then the Arabic name, with the `tag` fallback and a numeric suffix when taken (data-model.md: tags.slug). Point `Spatie\Tags\Tag` imports in `TagResource`, `TagPolicy`, `RecipeServiceProvider`, the seeder and `Http/Resources/TagResource.php` at it, and register the policy for the new class
-- [ ] T008 [P] Create `Modules/Recipe/app/Rules/Slug.php` (the slug pattern from data-model.md: tags.slug, with formal Arabic and English messages in `Modules/Recipe/lang/{ar,en}/validation.php`)
-- [ ] T009 Add `slug` to `Meal`'s `$fillable` in `Modules/Recipe/app/Models/Meal.php` and to `MealFactory` (unique word); add a `slug` to the tag factory states used in tests
-- [ ] T010 Add a required, unique slug `TextInput` with the `Slug` rule and help text to the tag form (`Modules/Recipe/app/Filament/Resources/Tags/Schemas/`) and to the meal form only (`Modules/Recipe/app/Filament/Schemas/NamedImageListForm.php` takes the field as an option, so dish types stay without one); show the slug as a column in both tables. Labels in formal Arabic and English in `Modules/Recipe/lang/{ar,en}/dashboard.php`; the meal help text says `iftar` and `suhoor` drive chef picks
-- [ ] T011 [P] Add `slug` to `Modules/Recipe/app/Http/Resources/TagResource.php` and `MealResource.php`
-- [ ] T012 Create the command `recipe:fill-slugs` in `Modules/Recipe/app/Console/FillSlugsCommand.php` with its test `Modules/Recipe/tests/Feature/FillSlugsCommandTest.php` (old JSON tag slugs become real slugs, meals without a slug get one, a second run changes nothing; research R10). Run `php artisan migrate` and the command locally; give the seeded meals the slugs `iftar` and `suhoor` in `Modules/Recipe/database/seeders/RecipeDatabaseSeeder.php`
+- [x] T004 [P] Create `Modules/Recipe/tests/Feature/Filament/SlugTest.php`, written first: a tag and a meal are refused without a slug, with a taken slug, or with `Lina`, `لينا`, `lina_1`; renaming a tag keeps its slug; a tag typed into the recipe form gets `lina` from the English name, `tag` from an Arabic-only name, and `lina-2` when `lina` is taken
+- [x] T005 Create `database/migrations/…_change_tags_slug_to_string.php`: `tags.slug` from `json` to a unique `string(100)`, keeping each row's old text (data-model.md: tags.slug; research R10). Never edit the published migration: production has run it
+- [x] T006 Create `Modules/Recipe/database/migrations/…_add_slug_to_meals_table.php`: a nullable unique `slug` `string(100)` after `name_ar` (data-model.md: meals.slug)
+- [x] T007 Create `Modules/Recipe/app/Models/Tag.php` extending `Spatie\Tags\Tag`: `$translatable = ['name']`, an empty `bootHasSlug()`, and a `creating` hook that fills an empty slug from the English, then the Arabic name, with the `tag` fallback and a numeric suffix when taken (data-model.md: tags.slug). Point `Spatie\Tags\Tag` imports in `TagResource`, `TagPolicy`, `RecipeServiceProvider`, the seeder and `Http/Resources/TagResource.php` at it, and register the policy for the new class
+- [x] T008 [P] Create `Modules/Recipe/app/Rules/Slug.php` (the slug pattern from data-model.md: tags.slug, with formal Arabic and English messages in `Modules/Recipe/lang/{ar,en}/validation.php`)
+- [x] T009 Add `slug` to `Meal`'s `$fillable` in `Modules/Recipe/app/Models/Meal.php` and to `MealFactory` (unique word); add a `slug` to the tag factory states used in tests
+- [x] T010 Add a required, unique slug `TextInput` with the `Slug` rule and help text to the tag form (`Modules/Recipe/app/Filament/Resources/Tags/Schemas/`) and to the meal form only (`Modules/Recipe/app/Filament/Schemas/NamedImageListForm.php` takes the field as an option, so dish types stay without one); show the slug as a column in both tables. Labels in formal Arabic and English in `Modules/Recipe/lang/{ar,en}/dashboard.php`; the meal help text says `iftar` and `suhoor` drive chef picks
+- [x] T011 [P] Add `slug` to `Modules/Recipe/app/Http/Resources/TagResource.php` and `MealResource.php`
+- [x] T012 Create the command `recipe:fill-slugs` in `Modules/Recipe/app/Console/FillSlugsCommand.php` with its test `Modules/Recipe/tests/Feature/FillSlugsCommandTest.php` (old JSON tag slugs become real slugs, meals without a slug get one, a second run changes nothing; research R10). Run `php artisan migrate` and the command locally; give the seeded meals the slugs `iftar` and `suhoor` in `Modules/Recipe/database/seeders/RecipeDatabaseSeeder.php`
 
 **Ramadan module** (PR 2, with US1).
 

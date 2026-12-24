@@ -10,7 +10,7 @@ use Modules\Recipe\Enums\Unit;
 use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 it('sets the publish date the first time a recipe is published', function (): void {
     Carbon::setTestNow('2026-12-16 10:00:00');

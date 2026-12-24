@@ -6,7 +6,7 @@ namespace Modules\Recipe\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 /**
  * A recipe tag. Only its name is translated for the app; the slug is internal.
@@ -22,6 +22,7 @@ class TagResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'slug' => $this->slug,
             'name' => $this->name,
             'translations' => ['name' => $this->getTranslations('name')],
         ];

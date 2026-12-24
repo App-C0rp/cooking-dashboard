@@ -16,6 +16,9 @@ return [
     ],
     'fields' => [
         'name' => 'Name',
+        'slug' => 'Slug',
+        'tag_slug_help' => 'A fixed Latin name the app uses to show this tag\'s recipes, such as lina. Renaming the tag doesn\'t change it, so don\'t change it once the app uses it.',
+        'meal_slug_help' => 'A fixed Latin name the app uses, such as iftar. The meals iftar and suhoor drive chef picks in Ramadan, so don\'t change their slugs.',
         'recipes_count' => 'Recipes',
         'date' => 'Date',
         'is_active' => 'Active',
@@ -46,6 +49,7 @@ return [
         'timer_seconds' => 'Timer (seconds)',
     ],
     'validation' => [
+        'slug' => 'Use lowercase Latin letters and digits, with one hyphen between words, such as chef-lina.',
         'featured_needs_video' => 'A recipe without a video can\'t be featured. Add a video or turn featured off.',
     ],
 ];
