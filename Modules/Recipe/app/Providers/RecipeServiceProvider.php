@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Providers;
 
+use App\Support\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
@@ -12,7 +13,6 @@ use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
 use Modules\Recipe\Policies\TagPolicy;
-use Nwidart\Modules\Support\ModuleServiceProvider;
 use Spatie\Tags\Tag;
 
 /**
