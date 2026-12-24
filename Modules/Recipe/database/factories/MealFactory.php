@@ -19,6 +19,7 @@ class MealFactory extends Factory
     {
         return [
             'name' => ['ar' => fake()->unique()->word(), 'en' => fake()->word()],
+            'slug' => fake()->unique()->slug(2),
         ];
     }
 }

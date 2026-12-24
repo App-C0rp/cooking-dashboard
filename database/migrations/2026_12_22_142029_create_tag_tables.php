@@ -15,7 +15,7 @@ return new class extends Migration
 
             $table->json('name');
             $table->string('name_ar')->storedAs("name ->> '$.ar'")->unique();
-            $table->json('slug');
+            $table->string('slug', 100)->unique();
             $table->string('type')->nullable();
             $table->integer('order_column')->nullable();
 

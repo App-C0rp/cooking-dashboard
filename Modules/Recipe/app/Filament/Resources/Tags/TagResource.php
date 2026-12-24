@@ -15,7 +15,7 @@ use Modules\Recipe\Filament\Resources\Tags\Pages\EditTag;
 use Modules\Recipe\Filament\Resources\Tags\Pages\ListTags;
 use Modules\Recipe\Filament\Resources\Tags\Schemas\TagForm;
 use Modules\Recipe\Filament\Resources\Tags\Tables\TagsTable;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 /**
  * The recipe tags (شيف لينا، وجبات سريعة…). Admins also create tags while entering a recipe; this page renames and

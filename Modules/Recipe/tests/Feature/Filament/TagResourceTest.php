@@ -10,7 +10,7 @@ use Modules\Recipe\Filament\Resources\Tags\Pages\CreateTag;
 use Modules\Recipe\Filament\Resources\Tags\Pages\EditTag;
 use Modules\Recipe\Filament\Resources\Tags\Pages\ListTags;
 use Modules\Recipe\Models\Recipe;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 beforeEach(function (): void {
     $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');
@@ -26,7 +26,7 @@ it('lists tags', function (): void {
 
 it('creates a tag', function (): void {
     Livewire::test(CreateTag::class)
-        ->fillForm(['name' => 'وجبات سريعة'])
+        ->fillForm(['name' => 'وجبات سريعة', 'slug' => 'quick-meals'])
         ->call('create')
         ->assertHasNoFormErrors();
 
