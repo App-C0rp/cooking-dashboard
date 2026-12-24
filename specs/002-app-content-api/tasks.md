@@ -106,8 +106,8 @@ The user chose the plain filter on 2026-12-24 (research R6); Scout comes with Me
 
 ## Phase 8: US6, API documentation (P3)
 
-- [ ] T031 [US6] Install `dedoc/scramble` `^0.13` (0.13.55), publish `config/scramble.php` with the `api/v1` path, and define the `viewApiDocs` gate in `app/Providers/AppServiceProvider.php` as `auth('admin')->check()` (research R7)
-- [ ] T032 [US6] `tests/Feature/ApiDocsTest.php`: `/docs/api.json` lists `/v1/ramadan`, `/v1/carousel`, `/v1/dish-types` and `/v1/recipes` with the `tags`, `meal`, `upcoming_meal` and `search` parameters; outside local, a guest gets 403 and a signed-in admin gets 200. Add PHPDoc to `RecipeFilter` methods only where a parameter is missing
+- [x] T031 [US6] Install `dedoc/scramble` `^0.13` (0.13.55), publish `config/scramble.php` with the `api/v1` path, and define the `viewApiDocs` gate in `app/Providers/AppServiceProvider.php` as `auth('admin')->check()` (research R7)
+- [x] T032 [US6] `tests/Feature/ApiDocsTest.php`: `/docs/api.json` lists `/v1/ramadan`, `/v1/carousel`, `/v1/dish-types` and `/v1/recipes` with the `tags`, `meal`, `upcoming_meal` and `search` parameters; outside local, a guest gets 403 and a signed-in admin gets 200. Add PHPDoc to `RecipeFilter` methods only where a parameter is missing
 
 ---
 

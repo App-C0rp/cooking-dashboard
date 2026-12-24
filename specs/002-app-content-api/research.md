@@ -48,6 +48,7 @@
 - **Decision**: `dedoc/scramble` v0.13.55 (latest stable; PHP ^8.1, Laravel 10–13; about 3.9M downloads a month). It documents the `api/v1` routes from their Form Requests, filters and Resources. Its `RestrictedDocsAccess` middleware lets everyone in locally, and elsewhere asks the `viewApiDocs` gate. Define that gate in `AppServiceProvider` to allow a signed-in admin: `auth('admin')->check()`, because the dashboard signs in on the `admin` guard, not the default one. Add `@queryParam`-style PHPDoc on `RecipeFilter` methods only where Scramble can't infer a parameter.
 - **Rationale**: FR-012, docs that follow the code.
 - **Note**: pre-1.0, so a minor update can change output; pin with `^0.13`.
+- **Found while building it**: Scramble can't follow `ApiResponse::toResponse()` (it documented only the error shapes), the `paginateFilter()` scope, the eloquent-filter classes, or spatie/laravel-translatable (it typed `title` as an array). Small extensions in `app/Support/ApiDocs` (registered in `config/scramble.php`) teach it each one, and `#[QueryParameter]` attributes on `RecipeController::index` document the filters, because PHPDoc on `RecipeFilter` is never read.
 
 ## R8. Recipe cards show video length when locked
 
