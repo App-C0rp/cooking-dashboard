@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 /**
  * The base meals, dish types and tags from the Ramadan screens. Running it again adds only what is missing, matched
@@ -17,34 +17,34 @@ use Spatie\Tags\Tag;
 class RecipeDatabaseSeeder extends Seeder
 {
     /**
-     * @var array<int, array{ar: string, en: string}>
+     * @var array<int, array{name: array{ar: string, en: string}, slug: string}>
      */
     private const array MEALS = [
-        ['ar' => 'سحور', 'en' => 'Suhoor'],
-        ['ar' => 'فطار', 'en' => 'Iftar'],
-        ['ar' => 'غداء', 'en' => 'Lunch'],
-        ['ar' => 'عشاء', 'en' => 'Dinner'],
+        ['name' => ['ar' => 'سحور', 'en' => 'Suhoor'], 'slug' => 'suhoor'],
+        ['name' => ['ar' => 'فطار', 'en' => 'Iftar'], 'slug' => 'iftar'],
+        ['name' => ['ar' => 'غداء', 'en' => 'Lunch'], 'slug' => 'lunch'],
+        ['name' => ['ar' => 'عشاء', 'en' => 'Dinner'], 'slug' => 'dinner'],
     ];
 
     /**
-     * @var array<int, array{ar: string, en: string}>
+     * @var array<int, array{name: array{ar: string, en: string}}>
      */
     private const array DISH_TYPES = [
-        ['ar' => 'مقبلات', 'en' => 'Appetizers'],
-        ['ar' => 'شوربة', 'en' => 'Soup'],
-        ['ar' => 'سلطة', 'en' => 'Salad'],
-        ['ar' => 'طبق رئيسي', 'en' => 'Main dish'],
-        ['ar' => 'حلو', 'en' => 'Dessert'],
-        ['ar' => 'مشروب', 'en' => 'Drink'],
+        ['name' => ['ar' => 'مقبلات', 'en' => 'Appetizers']],
+        ['name' => ['ar' => 'شوربة', 'en' => 'Soup']],
+        ['name' => ['ar' => 'سلطة', 'en' => 'Salad']],
+        ['name' => ['ar' => 'طبق رئيسي', 'en' => 'Main dish']],
+        ['name' => ['ar' => 'حلو', 'en' => 'Dessert']],
+        ['name' => ['ar' => 'مشروب', 'en' => 'Drink']],
     ];
 
     /**
-     * @var array<int, array{ar: string, en: string}>
+     * @var array<int, array{name: array{ar: string, en: string}, slug: string}>
      */
     private const array TAGS = [
-        ['ar' => 'شيف لينا', 'en' => 'Chef Lina'],
-        ['ar' => 'وجبات سريعة', 'en' => 'Quick meals'],
-        ['ar' => 'مميز', 'en' => 'Special'],
+        ['name' => ['ar' => 'شيف لينا', 'en' => 'Chef Lina'], 'slug' => 'lina'],
+        ['name' => ['ar' => 'وجبات سريعة', 'en' => 'Quick meals'], 'slug' => 'quick-meals'],
+        ['name' => ['ar' => 'مميز', 'en' => 'Special'], 'slug' => 'special'],
     ];
 
     public function run(): void
@@ -55,13 +55,15 @@ class RecipeDatabaseSeeder extends Seeder
     }
 
     /**
+     * Creates each row that has no record with its Arabic name yet; existing records are left as they are.
+     *
      * @param  class-string<Model>  $model
-     * @param  array<int, array{ar: string, en: string}>  $names
+     * @param  array<int, array{name: array{ar: string, en: string}, slug?: string}>  $rows
      */
-    private function seedNames(string $model, array $names): void
+    private function seedNames(string $model, array $rows): void
     {
-        foreach ($names as $name) {
-            $model::query()->firstOrCreate(['name->ar' => $name['ar']], ['name' => $name]);
+        foreach ($rows as $row) {
+            $model::query()->firstOrCreate(['name->ar' => $row['name']['ar']], $row);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace Modules\Recipe\Policies;
 
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 class TagPolicy
 {

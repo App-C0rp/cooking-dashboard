@@ -13,7 +13,7 @@ use Modules\Recipe\Filament\Resources\Recipes\Pages\ListRecipes;
 use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
-use Spatie\Tags\Tag;
+use Modules\Recipe\Models\Tag;
 
 beforeEach(function (): void {
     $this->actingAs(Admin::factory()->superAdmin()->create(), 'admin');

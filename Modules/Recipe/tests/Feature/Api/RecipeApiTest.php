@@ -9,6 +9,7 @@ use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
 use Modules\Recipe\Models\Recipe;
 use Modules\Recipe\Models\RecipeIngredient;
+use Modules\Recipe\Models\Tag;
 
 it('lists only published recipes, newest first', function (): void {
     $older = Recipe::factory()->published()->create(['published_at' => now()->subDays(2)]);
@@ -52,6 +53,17 @@ it('lists recipe cards without steps', function (): void {
         ->assertJsonMissingPath('data.0.cost')
         ->assertJsonMissingPath('data.0.cuisine')
         ->assertJsonMissingPath('data.0.categories');
+});
+
+it('returns the slugs of a recipe card\'s meals and tags', function (): void {
+    $recipe = Recipe::factory()->published()->create();
+    $recipe->meals()->sync([Meal::factory()->create(['slug' => 'iftar'])->id]);
+    $recipe->attachTag(Tag::create(['name' => ['ar' => 'شيف لينا'], 'slug' => 'lina']));
+
+    $this->getJson('api/v1/recipes')
+        ->assertOk()
+        ->assertJsonPath('data.0.meals.0.slug', 'iftar')
+        ->assertJsonPath('data.0.tags.0.slug', 'lina');
 });
 
 it('filters recipes by meal', function (): void {

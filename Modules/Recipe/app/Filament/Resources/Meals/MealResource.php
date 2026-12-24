@@ -16,6 +16,7 @@ use Modules\Recipe\Filament\Resources\Meals\Pages\EditMeal;
 use Modules\Recipe\Filament\Resources\Meals\Pages\ListMeals;
 use Modules\Recipe\Filament\Schemas\NamedImageListForm;
 use Modules\Recipe\Filament\Schemas\NamedImageListTable;
+use Modules\Recipe\Filament\Schemas\SlugInput;
 use Modules\Recipe\Models\Meal;
 
 class MealResource extends Resource
@@ -45,12 +46,14 @@ class MealResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return NamedImageListForm::configure($schema, Meal::class);
+        return NamedImageListForm::configure($schema, Meal::class, [
+            SlugInput::make(__('recipe::dashboard.fields.meal_slug_help')),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return NamedImageListTable::configure($table, DeleteAndDetachFromRecipesAction::make());
+        return NamedImageListTable::configure($table, DeleteAndDetachFromRecipesAction::make(), [SlugInput::column()]);
     }
 
     public static function getPages(): array

@@ -32,6 +32,7 @@ it('creates a meal with an image', function (): void {
     Livewire::test(CreateMeal::class)
         ->fillForm([
             'name' => 'سحور',
+            'slug' => 'suhoor',
             'image' => UploadedFile::fake()->image('suhoor.webp'),
         ])
         ->call('create')
@@ -43,10 +44,10 @@ it('creates a meal with an image', function (): void {
         ->and($meal->image)->not->toBeNull();
 });
 
-it('requires the Arabic name and an image', function (): void {
+it('requires the Arabic name, a slug and an image', function (): void {
     Livewire::test(CreateMeal::class)
         ->call('create')
-        ->assertHasFormErrors(['name', 'image']);
+        ->assertHasFormErrors(['name', 'slug', 'image']);
 });
 
 it('refuses a second meal with the same Arabic name', function (): void {

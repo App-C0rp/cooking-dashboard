@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Recipe\Filament\Actions\DeleteAndDetachFromRecipesAction;
+use Modules\Recipe\Filament\Schemas\SlugInput;
 
 class TagsTable
 {
@@ -20,6 +21,7 @@ class TagsTable
                 TextColumn::make('name')
                     ->label(__('recipe::dashboard.fields.name'))
                     ->searchable(translatedSearchColumns('name')),
+                SlugInput::column(),
                 TextColumn::make('recipes_count')
                     ->label(__('recipe::dashboard.fields.recipes_count'))
                     ->counts('recipes')
