@@ -18,7 +18,7 @@ class CarouselFactory extends Factory
     public function definition(): array
     {
         return [
-            'date' => fake()->unique()->dateTimeBetween('now', '+60 days')->format('Y-m-d'),
+            'date' => today()->addDays(fake()->unique()->numberBetween(0, 365))->toDateString(),
             'is_active' => true,
         ];
     }
