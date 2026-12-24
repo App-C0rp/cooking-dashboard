@@ -48,7 +48,7 @@ class AdminForm
             ->label(__('dashboard.admin.fields.roles'))
             ->relationship('roles', 'name')
             ->multiple()
-            ->preload()
+            ->searchable()
             ->visible(fn (): bool => Admin::signedIn()?->isSuperAdmin() === true)
             ->disabled(fn (?Admin $record): bool => $record?->isSignedIn() === true)
             ->helperText(fn (?Admin $record): ?string => $record?->isSignedIn() === true ? __('dashboard.admin.fields.roles_own_help') : null);

@@ -6,10 +6,12 @@ use App\Filament\Resources\Admins\Pages\CreateAdmin;
 use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Filament\Resources\Admins\Pages\ListAdmins;
 use App\Models\Admin;
+use App\Providers\Filament\AdminPanelProvider;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\Testing\TestAction;
+use Filament\Forms\Components\Select;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 
@@ -36,6 +38,19 @@ describe('a super admin', function (): void {
     beforeEach(function (): void {
         $this->superAdmin = Admin::factory()->superAdmin()->create();
         $this->actingAs($this->superAdmin, 'admin');
+    });
+
+    it('opens the roles dropdown with the first 15 roles and finds the rest by searching', function (): void {
+        collect(range(1, AdminPanelProvider::DROPDOWN_OPTIONS_LIMIT + 5))->each(fn (int $index) => Utils::createRole("role {$index}"));
+
+        Livewire::test(CreateAdmin::class)
+            ->assertFormFieldExists('roles', checkFieldUsing: function (Select $field): bool {
+                expect($field->isPreloaded())->toBeTrue()
+                    ->and($field->getOptions())->toHaveCount(AdminPanelProvider::DROPDOWN_OPTIONS_LIMIT)
+                    ->and($field->getSearchResults('role 20'))->toContain('role 20');
+
+                return true;
+            });
     });
 
     it('creates an admin with a role', function (): void {

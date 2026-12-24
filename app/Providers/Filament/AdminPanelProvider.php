@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Support\BlockedDeleteMessages;
 use App\Models\Admin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Forms\Components\Select;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,6 +14,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -28,10 +30,24 @@ use Nwidart\Modules\Module as NwidartModule;
 
 class AdminPanelProvider extends PanelProvider
 {
+    /** How many options a dropdown lists when it opens; the rest are found by searching. */
+    public const DROPDOWN_OPTIONS_LIMIT = 15;
+
     public function boot(): void
     {
         BlockedDeleteMessages::register();
         self::allowSuperAdminsEverything();
+        self::preloadDropdowns();
+    }
+
+    /**
+     * Every dropdown opens with its first options already listed. Filament caps that list only for a searchable
+     * dropdown, so a relationship dropdown must also be `searchable()`, or it loads every record.
+     */
+    private static function preloadDropdowns(): void
+    {
+        Select::configureUsing(fn (Select $select): Select => $select->preload()->optionsLimit(self::DROPDOWN_OPTIONS_LIMIT));
+        SelectFilter::configureUsing(fn (SelectFilter $filter): SelectFilter => $filter->preload()->optionsLimit(self::DROPDOWN_OPTIONS_LIMIT));
     }
 
     /**

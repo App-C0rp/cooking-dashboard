@@ -66,19 +66,22 @@ class RecipesTable
                     ->label(__('recipe::dashboard.fields.dish_type'))
                     ->relationship('dishType', 'name', fn (Builder $query): Builder => $query->ordered())
                     ->getOptionLabelFromRecordUsing(fn (Model $dishType): string => $dishType->name)
-                    ->preload(),
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive(),
                 SelectFilter::make('meals')
                     ->label(__('recipe::dashboard.fields.meals'))
                     ->relationship('meals', 'name', fn (Builder $query): Builder => $query->ordered())
                     ->getOptionLabelFromRecordUsing(fn (Model $meal): string => $meal->name)
                     ->multiple()
-                    ->preload(),
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive(),
                 SelectFilter::make('tags')
                     ->label(__('recipe::dashboard.fields.tags'))
                     ->relationship('tags', 'name')
                     ->getOptionLabelFromRecordUsing(fn (Model $tag): string => $tag->name)
                     ->multiple()
-                    ->preload(),
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive(),
                 TernaryFilter::make('is_featured')
                     ->label(__('recipe::dashboard.fields.is_featured')),
                 Filter::make('has_video')
