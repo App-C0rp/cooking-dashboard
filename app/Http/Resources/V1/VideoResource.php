@@ -10,19 +10,30 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The video of a `HasVideo` record, uploaded or linked alike: where to play it and its length in seconds
- * (`null` until known). Needs `video` loaded.
+ * (`null` until known). Needs `video` loaded. `withoutUrl()` keeps the length but hides where to play it, for a
+ * locked video.
  *
  * @mixin HasVideo
  */
 class VideoResource extends JsonResource
 {
+    private bool $hidesUrl = false;
+
+    public static function withoutUrl(mixed $resource): static
+    {
+        $videoResource = static::make($resource);
+        $videoResource->hidesUrl = true;
+
+        return $videoResource;
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
-            'url' => $this->videoUrl(),
+            'url' => $this->hidesUrl ? null : $this->videoUrl(),
             'duration' => $this->video_duration,
         ];
     }

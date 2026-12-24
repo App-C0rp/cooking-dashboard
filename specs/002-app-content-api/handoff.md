@@ -7,8 +7,8 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 | PR | Tasks | State |
 |---|---|---|
 | 1. Slugs for tags and meals | T003–T012 | **Merged** (#17 into `develop`, #18 into `main`) |
-| 2. Ramadan card | T001, T002, T013–T020 | **Done**, PR into `develop` from `feature/ramadan-card` |
-| 3. Recipe filters (tags, meal slug, upcoming meal, search, video length) | T023, T024, T026, T028–T030 | Not started |
+| 2. Ramadan card | T001, T002, T013–T020 | **Merged** (#19 into `develop`) |
+| 3. Recipe filters (tags, meal slug, upcoming meal, search, video length) | T023, T024, T026, T028–T030 | **Done**, PR into `develop` from `feature/recipe-app-filters` |
 | 4. Carousel and dish types endpoints | T021, T022, T025, T027 | Not started |
 | 5. API docs (Scramble) | T031, T032 | Not started |
 
@@ -20,10 +20,11 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 - `.env.example`: `RAMADAN_START_DATE=2027-02-08`, `RAMADAN_DAYS=30`.
 - Tests: `Modules/Ramadan/tests/Unit/RamadanClockTest.php`, `Modules/Ramadan/tests/Feature/RamadanCardApiTest.php`. All 20 pass; the full suite passes (232 tests).
 
-### Notes for PR 3
+### Notes for later PRs
 
 - The Laravel test client sends `Accept-Language: en-us,en;q=0.5` by default, so API tests that check Arabic labels must send `Accept-Language: ar`.
-- PR 3 makes `Recipe` depend on `Ramadan` (the `upcoming_meal` filter): set `'Recipe' => ['Ramadan']` in `MODULE_DEPENDENCIES` then (task T014 lists the final graph).
+- `Recipe` depends on `Ramadan` only through `RamadanMeal::upcoming()` (the user's choice; standards §4.3 forbid using another module's `Support/`).
+- Search lowercases both sides, because MySQL compares JSON text case-sensitively (research R6).
 
 ## Decisions made in chat (not all are in the other files)
 
