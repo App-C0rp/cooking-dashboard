@@ -38,7 +38,7 @@ The table planner is out of scope.
 | III. One home | **Pass.** `RamadanClock` is the only place that knows the meal times; the card and the recipe filter both use it. Slug rules are one Rule class used by the tag and meal forms. The search lives in `RecipeFilter`. |
 | IV. One API contract | **Pass.** `ApiResponse`, one Resource per model (`RamadanCardResource` is new; `TagResource`, `MealResource` gain `slug`). Changes in [contracts/app-api.md](./contracts/app-api.md). |
 | V. Tested | **Pass.** Pest tests per story, `travelTo` for time, architecture tests updated. |
-| VI. Safe data | **Pass.** Production has run the existing migrations, so the slug changes are new migrations, and a console command fills slugs for existing rows (research R10). No destructive command. |
+| VI. Safe data | **Pass.** Nothing is deployed, so the slug columns go into the existing migrations (research R10). `migrate:fresh` runs locally only, after asking. |
 | VII. Latest stable, packages first | **Pass.** Latest stable versions checked on 2026-12-24. Prayer times and docs come from packages. |
 
 No violations, so Complexity Tracking is empty. Re-checked after the design: still all passing.
@@ -62,7 +62,7 @@ config/tags.php                     # published; tag_model → Modules\Recipe\Mo
 config/scramble.php                 # published; api path v1
 app/Providers/AppServiceProvider.php    # viewApiDocs gate (admin guard)
 ../docker/…/Dockerfile, .github/workflows/ci.yaml   # + calendar extension
-database/migrations/…_change_tags_slug_to_string.php           # new: slug json → string unique
+database/migrations/2026_12_22_142029_create_tag_tables.php    # slug json → string unique
 tests/Arch/ModulesTest.php          # Ramadan in MODULE_DEPENDENCIES
 
 Modules/Ramadan/                    # new, tier 3
@@ -85,8 +85,7 @@ Modules/Recipe/
   app/Http/Controllers/DishTypeController.php            # new, index only
   app/Http/Resources/{Tag,Meal,Recipe}Resource.php        # slug; video length when locked
   app/Filament/…                    # slug fields on the tag and meal forms
-  database/migrations/…_add_slug_to_meals_table.php              # new: nullable unique slug
-  app/Console/FillSlugsCommand.php  # recipe:fill-slugs, for existing rows
+  database/migrations/2026_12_16_090001_create_meals_table.php   # + unique slug
   routes/api.php
   tests/…
 ```
@@ -106,4 +105,4 @@ Each phase is one PR into `develop` (at most 20 files each).
 ## Decisions after review
 
 - **Search** (research R6): a plain `search` filter on the recipe list (user, 2026-12-24). Scout comes with Meilisearch, only if search proves slow.
-- **Migrations** (research R10): production has run the existing migrations, so slugs come through new migrations and `recipe:fill-slugs`.
+- **Migrations** (research R10): nothing is deployed, so the slug columns go into the existing migrations.

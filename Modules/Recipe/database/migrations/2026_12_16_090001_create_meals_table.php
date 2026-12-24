@@ -14,6 +14,7 @@ return new class extends Migration
             $table->id();
             $table->json('name');
             $table->string('name_ar')->storedAs("name ->> '$.ar'")->unique();
+            $table->string('slug', 100)->unique();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });

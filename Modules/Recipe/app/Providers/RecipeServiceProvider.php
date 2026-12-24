@@ -6,7 +6,6 @@ namespace Modules\Recipe\Providers;
 
 use App\Support\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Modules\Recipe\Console\FillSlugsCommand;
 use Modules\Recipe\Listeners\KeepDishTypeUsedByRecipes;
 use Modules\Recipe\Models\DishType;
 use Modules\Recipe\Models\Meal;
@@ -25,13 +24,6 @@ class RecipeServiceProvider extends ModuleServiceProvider
     protected string $name = 'Recipe';
 
     protected string $nameLower = 'recipe';
-
-    /**
-     * @var array<int, class-string>
-     */
-    protected array $commands = [
-        FillSlugsCommand::class,
-    ];
 
     /**
      * @var array<int, class-string>

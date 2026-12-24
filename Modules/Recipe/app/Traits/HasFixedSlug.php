@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Recipe\Traits;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Modules\Recipe\Rules\Slug;
 
@@ -28,28 +27,21 @@ trait HasFixedSlug
      * The slug of the name in a Latin-script locale first, then in Arabic (transliterated), else the model's name
      * (`tag`, `meal`).
      */
-    public function slugFromName(): string
-    {
-        return static::firstSlugOf($this->getTranslations('name')) ?? Str::snake(class_basename(static::class));
-    }
-
-    /**
-     * The first text that makes a valid slug, trying Latin-script locales before Arabic, or `null` when none does.
-     *
-     * @param  array<string, string|null>  $textsByLocale
-     */
-    public static function firstSlugOf(array $textsByLocale): ?string
+    private function slugFromName(): string
     {
         return supportedLocales()
             ->sortBy(fn (string $locale): bool => $locale === config('app.fallback_locale'))
-            ->map(fn (string $locale): string => Str::slug((string) Arr::get($textsByLocale, $locale)))
-            ->first(fn (string $slug): bool => preg_match(Slug::PATTERN, $slug) === 1);
+            ->map(fn (string $locale): string => Str::slug((string) $this->getTranslation('name', $locale, false)))
+            ->first(
+                fn (string $slug): bool => preg_match(Slug::PATTERN, $slug) === 1,
+                Str::snake(class_basename(static::class)),
+            );
     }
 
     /**
      * The slug itself when no other record has it, else the first free `slug-2`, `slug-3`…
      */
-    public function freeSlugFrom(string $slug): string
+    private function freeSlugFrom(string $slug): string
     {
         $slug = rtrim(Str::limit($slug, Slug::MAX_LENGTH - 4, ''), '-');
         $candidate = $slug;

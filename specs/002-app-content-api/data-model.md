@@ -4,7 +4,7 @@ Only two tables change. Everything else in this feature is calculated or read fr
 
 ## Changed tables
 
-### tags (new migration changes the column; see research R4, R10)
+### tags (published spatie migration, edited in place; see research R4, R10)
 
 | Column | Before | After | Rules |
 |---|---|---|---|
@@ -12,13 +12,11 @@ Only two tables change. Everything else in this feature is calculated or read fr
 
 Model: `Modules\Recipe\Models\Tag extends Spatie\Tags\Tag`, registered as `tags.tag_model`. `$translatable = ['name']`; `bootHasSlug()` does nothing.
 
-### meals (new migration adds the column)
+### meals (edited in place)
 
 | Column | Type | Rules | What it is for |
 |---|---|---|---|
-| `slug` | `string(100)`, nullable in the database until every production meal has one | Required in the dashboard form, unique, same pattern as tags | The fixed name the app and the code use. `iftar` and `suhoor` are the meals chef picks follow. |
-
-Existing rows get their slugs from `php artisan recipe:fill-slugs` (research R10).
+| `slug` | `string(100)` | Required, unique, same pattern as tags | The fixed name the app and the code use. `iftar` and `suhoor` are the meals chef picks follow. |
 
 Dish types get no slug: the app reads their ids from `GET /v1/dish-types`.
 

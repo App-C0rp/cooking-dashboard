@@ -30,14 +30,14 @@ description: "Task list for the app content endpoints of the Ramadan app"
 **Slugs** (PR 1). Tag and meal slugs are what the app and the code use instead of ids.
 
 - [x] T004 [P] Create `Modules/Recipe/tests/Feature/Filament/SlugTest.php`, written first: a tag and a meal are refused without a slug, with a taken slug, or with `Lina`, `لينا`, `lina_1`; renaming a tag keeps its slug; a tag typed into the recipe form gets `lina` from the English name, `tag` from an Arabic-only name, and `lina-2` when `lina` is taken
-- [x] T005 Create `database/migrations/…_change_tags_slug_to_string.php`: `tags.slug` from `json` to a unique `string(100)`, keeping each row's old text (data-model.md: tags.slug; research R10). Never edit the published migration: production has run it
-- [x] T006 Create `Modules/Recipe/database/migrations/…_add_slug_to_meals_table.php`: a nullable unique `slug` `string(100)` after `name_ar` (data-model.md: meals.slug)
+- [x] T005 Edit `database/migrations/2026_12_22_142029_create_tag_tables.php` in place: `slug` becomes a unique `string(100)` (data-model.md: tags.slug; research R10, nothing is deployed)
+- [x] T006 Edit `Modules/Recipe/database/migrations/2026_12_16_090001_create_meals_table.php` in place: add a unique `slug` `string(100)` after `name_ar` (data-model.md: meals.slug)
 - [x] T007 Create `Modules/Recipe/app/Models/Tag.php` extending `Spatie\Tags\Tag`: `$translatable = ['name']`, an empty `bootHasSlug()`, and a `creating` hook that fills an empty slug from the English, then the Arabic name, with the `tag` fallback and a numeric suffix when taken (data-model.md: tags.slug). Point `Spatie\Tags\Tag` imports in `TagResource`, `TagPolicy`, `RecipeServiceProvider`, the seeder and `Http/Resources/TagResource.php` at it, and register the policy for the new class
 - [x] T008 [P] Create `Modules/Recipe/app/Rules/Slug.php` (the slug pattern from data-model.md: tags.slug, with formal Arabic and English messages in `Modules/Recipe/lang/{ar,en}/validation.php`)
 - [x] T009 Add `slug` to `Meal`'s `$fillable` in `Modules/Recipe/app/Models/Meal.php` and to `MealFactory` (unique word); add a `slug` to the tag factory states used in tests
 - [x] T010 Add a required, unique slug `TextInput` with the `Slug` rule and help text to the tag form (`Modules/Recipe/app/Filament/Resources/Tags/Schemas/`) and to the meal form only (`Modules/Recipe/app/Filament/Schemas/NamedImageListForm.php` takes the field as an option, so dish types stay without one); show the slug as a column in both tables. Labels in formal Arabic and English in `Modules/Recipe/lang/{ar,en}/dashboard.php`; the meal help text says `iftar` and `suhoor` drive chef picks
 - [x] T011 [P] Add `slug` to `Modules/Recipe/app/Http/Resources/TagResource.php` and `MealResource.php`
-- [x] T012 Create the command `recipe:fill-slugs` in `Modules/Recipe/app/Console/FillSlugsCommand.php` with its test `Modules/Recipe/tests/Feature/FillSlugsCommandTest.php` (old JSON tag slugs become real slugs, meals without a slug get one, a second run changes nothing; research R10). Run `php artisan migrate` and the command locally; give the seeded meals the slugs `iftar` and `suhoor` in `Modules/Recipe/database/seeders/RecipeDatabaseSeeder.php`
+- [x] T012 Give the seeded meals and tags slugs (`iftar`, `suhoor`, `lina`…) in `Modules/Recipe/database/seeders/RecipeDatabaseSeeder.php`, then run `php artisan migrate:fresh --seed` on the **local** database, after asking
 
 **Ramadan module** (PR 2, with US1).
 
@@ -117,7 +117,7 @@ The user chose the plain filter on 2026-12-24 (research R6); Scout comes with Me
 - [ ] T034 Run the full suite, `php artisan test --compact`, and fix any failures
 - [ ] T035 Walk through [quickstart.md](./quickstart.md) and report the results
 - [ ] T036 Add the new decisions (slugs, the Ramadan module, `RamadanMeal`) to the schema doc as suggestions for the user to accept, and list any difference from the code
-- [ ] T037 In each PR, list deploy steps: PR 1 `migrate`, then `recipe:fill-slugs`, then set the `iftar` and `suhoor` meal slugs in the dashboard; PR 2 the `calendar` extension on the server, `RAMADAN_START_DATE`, `config:cache`
+- [ ] T037 In each PR, list deploy steps: PR 1 set the `iftar` and `suhoor` meal slugs and the chef's tag slug in the dashboard; PR 2 the `calendar` extension on the server, `RAMADAN_START_DATE`, `config:cache`
 
 ---
 
@@ -140,7 +140,7 @@ One PR per row, into `develop`, each at most 20 files:
 
 | PR | Tasks | Delivers |
 |---|---|---|
-| 1. Slugs | T003–T012 | Admins type tag and meal slugs; existing data converted |
+| 1. Slugs | T003–T012 | Admins type tag and meal slugs |
 | 2. Ramadan card | T001, T002, T013–T020 | `GET /v1/ramadan` |
 | 3. Recipe filters | T023, T024, T026, T028–T030 | Chef picks, reels, search |
 | 4. Carousel and dish types | T021, T022, T025, T027 | Home carousel, Explore tiles |
