@@ -19,8 +19,8 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `calendar` to `docker-php-ext-install` in `../docker/develop/Dockerfile` and to `PHP_EXTENSIONS` in `.github/workflows/ci.yaml`; rebuild the `cooking-app` image, after asking, and check `php -m | grep calendar` (research R1)
-- [ ] T002 Install `islamic-network/prayer-times` (1.0.29) and add `"ext-calendar": "*"` to `require` in `composer.json`; check `composer audit` (research R1)
+- [x] T001 Add `calendar` to `docker-php-ext-install` in `../docker/develop/Dockerfile` and to `PHP_EXTENSIONS` in `.github/workflows/ci.yaml`; rebuild the `cooking-app` image, after asking, and check `php -m | grep calendar` (research R1)
+- [x] T002 Install `islamic-network/prayer-times` (1.0.29) and add `"ext-calendar": "*"` to `require` in `composer.json`; check `composer audit` (research R1)
 - [x] T003 Publish `config/tags.php` (`php artisan vendor:publish --tag=tags-config`) and set `tag_model` to `Modules\Recipe\Models\Tag` (research R4)
 
 ---
@@ -41,10 +41,10 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 **Ramadan module** (PR 2, with US1).
 
-- [ ] T013 Create the module: `php artisan module:make Ramadan --api`, trim it to the skeleton in plan.md, make `RamadanServiceProvider` extend `App\Support\ModuleServiceProvider` with its tier note (tier 3: a calculation helper), add strict types, run `composer dump-autoload`, and list it in `modules_statuses.json`
-- [ ] T014 Set `MODULE_DEPENDENCIES` to `['Recipe' => ['Ramadan'], 'Ramadan' => []]` in `tests/Arch/ModulesTest.php`
-- [ ] T015 [P] Create `Modules/Ramadan/config/config.php` (data-model.md: Configuration) and add `RAMADAN_START_DATE` and `RAMADAN_DAYS` to `.env.example`
-- [ ] T016 [P] Create `Modules/Ramadan/app/Enums/RamadanMeal.php` with `HasTranslatedLabel` and labels in `Modules/Ramadan/lang/{ar,en}/enums.php` (data-model.md: RamadanMeal)
+- [x] T013 Create the module: `php artisan module:make Ramadan --api`, trim it to the skeleton in plan.md, make `RamadanServiceProvider` extend `App\Support\ModuleServiceProvider` with its tier note (tier 3: a calculation helper), add strict types, run `composer dump-autoload`, and list it in `modules_statuses.json`
+- [x] T014 Set `MODULE_DEPENDENCIES` to `['Recipe' => ['Ramadan'], 'Ramadan' => []]` in `tests/Arch/ModulesTest.php`
+- [x] T015 [P] Create `Modules/Ramadan/config/config.php` (data-model.md: Configuration) and add `RAMADAN_START_DATE` and `RAMADAN_DAYS` to `.env.example`
+- [x] T016 [P] Create `Modules/Ramadan/app/Enums/RamadanMeal.php` with `HasTranslatedLabel` and labels in `Modules/Ramadan/lang/{ar,en}/enums.php` (data-model.md: RamadanMeal)
 
 **Checkpoint**: slugs work in the dashboard; the Ramadan module loads; the full suite passes.
 
@@ -55,12 +55,12 @@ description: "Task list for the app content endpoints of the Ramadan app"
 **Goal**: `GET /v1/ramadan` answers the day, the upcoming meal and its time in Cairo.
 
 ### Tests (write first, see them fail)
-- [ ] T017 [P] [US1] `Modules/Ramadan/tests/Unit/RamadanClockTest.php` with `travelTo` and a dataset: 15:00 → iftar at today's Maghrib; 21:00 → suhoor at tomorrow's Fajr; 01:00 → suhoor at today's Fajr, day of today's date; the exact Maghrib minute → suhoor; day 1, day 30, the day before and after Ramadan; no start date → not Ramadan; Fajr and Maghrib for 2027-02-10 within 2 minutes of the Egyptian authority's published times
-- [ ] T018 [P] [US1] `Modules/Ramadan/tests/Feature/RamadanCardApiTest.php`: the response shape of contracts/app-api.md `GET /ramadan`, in and out of Ramadan, with `upcoming_meal_at` in UTC
+- [x] T017 [P] [US1] `Modules/Ramadan/tests/Unit/RamadanClockTest.php` with `travelTo` and a dataset: 15:00 → iftar at today's Maghrib; 21:00 → suhoor at tomorrow's Fajr; 01:00 → suhoor at today's Fajr, day of today's date; the exact Maghrib minute → suhoor; day 1, day 30, the day before and after Ramadan; no start date → not Ramadan; Fajr and Maghrib for 2027-02-10 within 2 minutes of the Egyptian authority's published times
+- [x] T018 [P] [US1] `Modules/Ramadan/tests/Feature/RamadanCardApiTest.php`: the response shape of contracts/app-api.md `GET /ramadan`, in and out of Ramadan, with `upcoming_meal_at` in UTC
 
 ### Implementation
-- [ ] T019 [US1] Create `Modules/Ramadan/app/Support/RamadanClock.php` (research R2): the prayer times for a date, `upcomingMeal()`, `upcomingMealAt()`, `isRamadan()`, `day()`
-- [ ] T020 [US1] Create `Modules/Ramadan/app/Http/Resources/RamadanCardResource.php` (data-model.md: Ramadan card) and the invokable `ShowRamadanCardController`, routed as `GET v1/ramadan` in `Modules/Ramadan/routes/api.php`
+- [x] T019 [US1] Create `Modules/Ramadan/app/Support/RamadanClock.php` (research R2): the prayer times for a date, `upcomingMeal()`, `upcomingMealAt()`, `isRamadan()`, `day()`
+- [x] T020 [US1] Create `Modules/Ramadan/app/Http/Resources/RamadanCardResource.php` (data-model.md: Ramadan card) and the invokable `ShowRamadanCardController`, routed as `GET v1/ramadan` in `Modules/Ramadan/routes/api.php`
 
 **Checkpoint**: Home's card can be built.
 

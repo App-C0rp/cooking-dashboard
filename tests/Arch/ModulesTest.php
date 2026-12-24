@@ -7,6 +7,7 @@ declare(strict_types=1);
 | Dependencies only point one way: add a module here when you create it.
 */
 const MODULE_DEPENDENCIES = [
+    'Ramadan' => [],
     'Recipe' => [],
 ];
 

@@ -1,0 +1,26 @@
+{
+    "name": "app-corp/ramadan",
+    "description": "",
+    "authors": [
+        {
+            "name": "App Corp",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Ramadan\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Ramadan\\Tests\\": "tests/"
+        }
+    }
+}
