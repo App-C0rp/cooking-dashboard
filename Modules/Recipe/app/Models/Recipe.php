@@ -144,7 +144,7 @@ class Recipe extends Model implements HasMedia
     #[Scope]
     protected function forCard(Builder $query): void
     {
-        $query->select(self::CARD_COLUMNS)->with(['image', 'video', 'dishType.image', 'meals.image', 'tags']);
+        $query->select($query->qualifyColumns(self::CARD_COLUMNS))->with(['image', 'video', 'dishType.image', 'meals.image', 'tags']);
     }
 
     /**

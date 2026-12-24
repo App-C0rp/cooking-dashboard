@@ -68,8 +68,8 @@ description: "Task list for the app content endpoints of the Ramadan app"
 
 ## Phase 4: US2, today's carousel (P1)
 
-- [ ] T021 [P] [US2] `Modules/Recipe/tests/Feature/Api/CarouselApiTest.php`: today's active carousel in order; switched off, none, or tomorrow's only → `{data: []}`; a draft or deleted recipe left out; 00:30 Cairo (still yesterday in UTC) gets Cairo's date
-- [ ] T022 [US2] Add an `activeOn(date)` scope to `Modules/Recipe/app/Models/Carousel.php`, create the invokable `ShowTodayCarouselController` (today in `config('app.local_timezone')`; published recipes as cards, in the items' order) and route `GET v1/carousel` (research R9)
+- [x] T021 [P] [US2] `Modules/Recipe/tests/Feature/Api/CarouselApiTest.php`: today's active carousel in order; switched off, none, or tomorrow's only → `{data: []}`; a draft or deleted recipe left out; 00:30 Cairo (still yesterday in UTC) gets Cairo's date
+- [x] T022 [US2] Add an `activeOn(date)` scope to `Modules/Recipe/app/Models/Carousel.php`, create the invokable `ShowTodayCarouselController` (today in `config('app.local_timezone')`; published recipes as cards, in the items' order) and route `GET v1/carousel` (research R9)
 
 ---
 
@@ -86,11 +86,11 @@ description: "Task list for the app content endpoints of the Ramadan app"
 ## Phase 6: US4, Explore tiles and reels (P1)
 
 ### Tests
-- [ ] T025 [P] [US4] `Modules/Recipe/tests/Feature/Api/DishTypeApiTest.php`: every dish type in order with name and image, no meals
+- [x] T025 [P] [US4] `Modules/Recipe/tests/Feature/Api/DishTypeApiTest.php`: every dish type in order with name and image, no meals
 - [x] T026 [P] [US4] Extend `RecipeApiTest.php`: reels with `featured=1&has_video=1&per_page=2` page 2, 2, 1 newest first; drafts and featured recipes without a video left out; a locked reel has `video.url` null and `video.duration` set. Update the existing locked-video expectations in `RecipeApiTest.php` and `RecipeVideoTest.php`
 
 ### Implementation
-- [ ] T027 [US4] Create `Modules/Recipe/app/Http/Controllers/DishTypeController.php` (`index` only: ordered, with `image`) and route `GET v1/dish-types`
+- [x] T027 [US4] Create `Modules/Recipe/app/Http/Controllers/DishTypeController.php` (`index` only: ordered, with `image`) and route `GET v1/dish-types`
 - [x] T028 [US4] Change `video` in `RecipeResource.php` to be present whenever the recipe has a video, and give `VideoResource` a null `url` when locked (research R8)
 
 ---

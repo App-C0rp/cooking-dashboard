@@ -8,8 +8,8 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 |---|---|---|
 | 1. Slugs for tags and meals | T003–T012 | **Merged** (#17 into `develop`, #18 into `main`) |
 | 2. Ramadan card | T001, T002, T013–T020 | **Merged** (#19 into `develop`) |
-| 3. Recipe filters (tags, meal slug, upcoming meal, search, video length) | T023, T024, T026, T028–T030 | **Done**, PR into `develop` from `feature/recipe-app-filters` |
-| 4. Carousel and dish types endpoints | T021, T022, T025, T027 | Not started |
+| 3. Recipe filters (tags, meal slug, upcoming meal, search, video length) | T023, T024, T026, T028–T030 | **Merged** (#20 into `develop`) |
+| 4. Carousel and dish types endpoints | T021, T022, T025, T027 | **Done**, PR into `develop` from `feature/carousel-dish-types-api` |
 | 5. API docs (Scramble) | T031, T032 | Not started |
 
 ### PR 2: what is on the branch
