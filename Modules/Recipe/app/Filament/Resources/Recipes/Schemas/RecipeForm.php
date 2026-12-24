@@ -6,30 +6,30 @@ namespace Modules\Recipe\Filament\Resources\Recipes\Schemas;
 
 use App\Filament\Forms\Components\RequiredTranslatableTextInput;
 use App\Filament\Forms\Components\VideoFieldset;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\SpatieTagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Recipe\Enums\ContentStatus;
 use Modules\Recipe\Enums\Difficulty;
-use Modules\Recipe\Enums\Tag;
 use Modules\Recipe\Enums\Unit;
 use Modules\Recipe\Models\Recipe;
+use Modules\Recipe\Rules\FeaturedNeedsVideo;
 
 class RecipeForm
 {
     private const int MAX_COOK_MINUTES = 65535;
 
-    private const int MAX_SERVINGS = 255;
-
     /**
-     * The largest value a decimal(8,2) column holds (cost, quantity).
+     * The largest value a decimal(8,2) column holds (cost per person, quantity).
      */
     private const float MAX_DECIMAL_AMOUNT = 999999.99;
 
@@ -57,43 +57,40 @@ class RecipeForm
                 Textarea::make('description')
                     ->label(__('recipe::dashboard.fields.description'))
                     ->columnSpanFull(),
-                Select::make('cuisine_id')
-                    ->label(__('recipe::dashboard.fields.cuisine'))
-                    ->relationship('cuisine', 'name')
-                    ->getOptionLabelFromRecordUsing(fn (Model $cuisine): string => $cuisine->name)
-                    ->preload(),
-                Select::make('categories')
-                    ->label(__('recipe::dashboard.fields.categories'))
-                    ->relationship('categories', 'name')
-                    ->getOptionLabelFromRecordUsing(fn (Model $category): string => $category->name)
+                Select::make('dish_type_id')
+                    ->label(__('recipe::dashboard.fields.dish_type'))
+                    ->relationship('dishType', 'name', fn (Builder $query): Builder => $query->ordered())
+                    ->getOptionLabelFromRecordUsing(fn (Model $dishType): string => $dishType->name)
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive()
+                    ->required(),
+                Select::make('meals')
+                    ->label(__('recipe::dashboard.fields.meals'))
+                    ->relationship('meals', 'name', fn (Builder $query): Builder => $query->ordered())
+                    ->getOptionLabelFromRecordUsing(fn (Model $meal): string => $meal->name)
                     ->multiple()
-                    ->preload(),
+                    ->searchable(translatedSearchColumns('name'))
+                    ->forceSearchCaseInsensitive()
+                    ->required(),
                 TextInput::make('cook_minutes')
                     ->label(__('recipe::dashboard.fields.cook_minutes'))
                     ->integer()
                     ->minValue(1)
                     ->maxValue(self::MAX_COOK_MINUTES)
                     ->required(),
-                TextInput::make('servings')
-                    ->label(__('recipe::dashboard.fields.servings'))
-                    ->integer()
-                    ->minValue(1)
-                    ->maxValue(self::MAX_SERVINGS)
-                    ->required(),
                 Select::make('difficulty')
                     ->label(__('recipe::dashboard.fields.difficulty'))
                     ->options(Difficulty::class)
                     ->required(),
-                TextInput::make('cost')
-                    ->label(__('recipe::dashboard.fields.cost'))
+                TextInput::make('cost_per_person')
+                    ->label(__('recipe::dashboard.fields.cost_per_person'))
                     ->numeric()
                     ->minValue(0)
                     ->maxValue(self::MAX_DECIMAL_AMOUNT)
                     ->required(),
-                CheckboxList::make('tags')
+                SpatieTagsInput::make('tags')
                     ->label(__('recipe::dashboard.fields.tags'))
-                    ->options(Tag::class)
-                    ->columns(4)
+                    ->helperText(__('recipe::dashboard.fields.tags_help'))
                     ->columnSpanFull(),
                 SpatieMediaLibraryFileUpload::make('image')
                     ->label(__('recipe::dashboard.fields.image'))
@@ -123,19 +120,11 @@ class RecipeForm
                         TextInput::make('quantity')
                             ->label(__('recipe::dashboard.fields.quantity'))
                             ->numeric()
-                            ->minValue(0)
+                            ->rule('gt:0')
                             ->maxValue(self::MAX_DECIMAL_AMOUNT),
                         Select::make('unit')
                             ->label(__('recipe::dashboard.fields.unit'))
                             ->options(Unit::class),
-                        Select::make('ingredient_id')
-                            ->label(__('recipe::dashboard.fields.ingredient'))
-                            ->helperText(__('recipe::dashboard.fields.ingredient_help'))
-                            ->relationship('ingredient', 'name')
-                            ->getOptionLabelFromRecordUsing(fn (Model $ingredient): string => $ingredient->name)
-                            ->searchable(translatedSearchColumns('name'))
-                            ->forceSearchCaseInsensitive()
-                            ->columnSpanFull(),
                     ]),
             ]);
     }
@@ -153,10 +142,6 @@ class RecipeForm
                             ->required(),
                         Textarea::make('text.en')
                             ->label(__('recipe::dashboard.fields.step_text_en')),
-                        TextInput::make('tip.ar')
-                            ->label(__('recipe::dashboard.fields.tip_ar')),
-                        TextInput::make('tip.en')
-                            ->label(__('recipe::dashboard.fields.tip_en')),
                         TextInput::make('timer_seconds')
                             ->label(__('recipe::dashboard.fields.timer_seconds'))
                             ->integer()
@@ -175,6 +160,10 @@ class RecipeForm
                     ->options(ContentStatus::class)
                     ->default(ContentStatus::Draft)
                     ->required(),
+                Toggle::make('is_featured')
+                    ->label(__('recipe::dashboard.fields.is_featured'))
+                    ->helperText(__('recipe::dashboard.fields.is_featured_help'))
+                    ->rule(fn (Get $get): FeaturedNeedsVideo => new FeaturedNeedsVideo(VideoFieldset::hasVideo($get))),
                 Toggle::make('is_free')
                     ->label(__('recipe::dashboard.fields.is_free'))
                     ->helperText(__('recipe::dashboard.fields.is_free_help')),

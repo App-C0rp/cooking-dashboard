@@ -9,18 +9,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
 /**
- * A recipe's steps: a list of `{text: {ar, en}, tip: {ar, en}|null, timer_seconds: int|null}` in cooking order.
+ * A recipe's steps: a list of `{text: {ar, en}, timer_seconds: int|null}` in cooking order.
  *
- * Saving keeps only the languages that have text, turns a tip with no text into `null`, and drops the keys the
- * dashboard's repeater uses, so the column always holds a plain list.
+ * Saving keeps only the languages that have text and only these keys, dropping the keys the dashboard's repeater
+ * uses, so the column always holds a plain list.
  *
- * @implements CastsAttributes<array<int, array{text: array<string, string>, tip: array<string, string>|null, timer_seconds: int|null}>, array<array-key, array<string, mixed>>>
+ * @implements CastsAttributes<array<int, array{text: array<string, string>, timer_seconds: int|null}>, array<array-key, array<string, mixed>>>
  */
 class RecipeSteps implements CastsAttributes
 {
     /**
      * @param  array<string, mixed>  $attributes
-     * @return array<int, array{text: array<string, string>, tip: array<string, string>|null, timer_seconds: int|null}>
+     * @return array<int, array{text: array<string, string>, timer_seconds: int|null}>
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): array
     {
@@ -35,7 +35,6 @@ class RecipeSteps implements CastsAttributes
     {
         $steps = array_map(fn (array $step): array => [
             'text' => $this->filledTranslations(Arr::get($step, 'text')),
-            'tip' => $this->filledTranslations(Arr::get($step, 'tip')) ?: null,
             'timer_seconds' => filled(Arr::get($step, 'timer_seconds')) ? (int) Arr::get($step, 'timer_seconds') : null,
         ], array_values($value ?? []));
 

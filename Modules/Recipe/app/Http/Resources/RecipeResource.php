@@ -9,13 +9,12 @@ use App\Http\Resources\V1\MediaResource;
 use App\Http\Resources\V1\VideoResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\Catalog\Http\Resources\CategoryResource;
-use Modules\Catalog\Http\Resources\CuisineResource;
 use Modules\Recipe\Models\Recipe;
 
 /**
  * A recipe as a card (lists load it without `steps`) or in full (the recipe page). When the user may not see the
  * recipe's content (see `RecipePolicy::viewContent()`), `is_locked` is true and the steps and video are `null`.
+ * `cost_per_person` and the ingredient quantities are for one person.
  *
  * @mixin Recipe
  */
@@ -33,10 +32,9 @@ class RecipeResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'cook_minutes' => $this->cook_minutes,
-            'servings' => $this->servings,
             'difficulty' => EnumResource::make($this->difficulty),
-            'cost' => $this->cost,
-            'tags' => EnumResource::collection($this->tags),
+            'cost_per_person' => $this->cost_per_person,
+            'is_featured' => $this->is_featured,
             'is_free' => $this->is_free,
             'is_locked' => $isLocked,
             'has_video' => $this->hasVideo(),
@@ -45,8 +43,9 @@ class RecipeResource extends JsonResource
             'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
             'video' => $this->when($this->relationLoaded('video'), fn (): ?VideoResource => $isLocked || ! $this->hasVideo() ? null : VideoResource::make($this->resource)),
-            'cuisine' => CuisineResource::make($this->whenLoaded('cuisine')),
-            'categories' => CategoryResource::collection($this->whenLoaded('categories')),
+            'dish_type' => DishTypeResource::make($this->whenLoaded('dishType')),
+            'meals' => MealResource::collection($this->whenLoaded('meals')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'ingredients' => RecipeIngredientResource::collection($this->whenLoaded('ingredients')),
         ];
     }

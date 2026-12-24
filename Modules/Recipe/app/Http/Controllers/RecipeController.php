@@ -13,7 +13,7 @@ use Modules\Recipe\Models\Recipe;
 class RecipeController extends Controller
 {
     /**
-     * Published recipe cards, newest first. Filters: `category_id`, `cuisine_id`, `tag`, `quick`, `has_video`.
+     * Published recipe cards, newest first. Filters: see `RecipeFilter`.
      */
     public function index(Request $request): ApiResponse
     {
@@ -32,7 +32,7 @@ class RecipeController extends Controller
         abort_unless($recipe->isPublished(), 404);
 
         return ApiResponse::make(RecipeResource::make(
-            $recipe->load(['image', 'video', 'cuisine.image', 'categories.image', 'ingredients.ingredient']),
+            $recipe->load(['image', 'video', 'dishType.image', 'meals.image', 'tags', 'ingredients']),
         ));
     }
 }
