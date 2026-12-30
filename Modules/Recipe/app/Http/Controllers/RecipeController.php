@@ -32,7 +32,7 @@ class RecipeController extends Controller
     {
         $recipes = Recipe::query()
             ->published()
-            ->forCard()
+            ->forCard($request->user('sanctum'))
             ->filter($request->except(['sort', 'page', 'per_page']))
             ->sort($request->input('sort'))
             ->paginateFilter($request->integer('per_page'));
@@ -40,12 +40,13 @@ class RecipeController extends Controller
         return ApiResponse::make(RecipeResource::collection($recipes));
     }
 
-    public function show(Recipe $recipe): ApiResponse
+    public function show(Request $request, Recipe $recipe): ApiResponse
     {
         abort_unless($recipe->isPublished(), 404);
 
         return ApiResponse::make(RecipeResource::make(
-            $recipe->load(['image', 'video', 'dishType.image', 'meals.image', 'tags', 'ingredients']),
+            $recipe->load(['image', 'video', 'dishType.image', 'meals.image', 'tags', 'ingredients'])
+                ->loadExists(Recipe::isFavoriteOf($request->user('sanctum'))),
         ));
     }
 }
