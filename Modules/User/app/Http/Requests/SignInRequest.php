@@ -16,7 +16,6 @@ class SignInRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', EgyptianMobileNumber::RULE],
             'code' => ['required', 'string', 'digits:'.OneTimePassword::LENGTH],
         ];

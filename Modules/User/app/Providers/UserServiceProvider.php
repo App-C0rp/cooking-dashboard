@@ -14,8 +14,8 @@ use Modules\User\Support\EgyptianMobileNumber;
  * User: the app's users (`App\Models\User`). A guest is a user without a phone number, known only by a token; a
  * registered user has a name and a phone number confirmed with a one-time code.
  *
- * Tier 2 (workflow): signing in checks a code, turns a guest into a registered user, or merges the guest into an
- * existing account (`GuestSignedIn`). It depends on no other module.
+ * Tier 2 (workflow): registering and signing in check a code; registering turns a guest into the registered user, and
+ * signing in merges the guest into the account (`GuestSignedIn`). It depends on no other module.
  */
 class UserServiceProvider extends ModuleServiceProvider
 {

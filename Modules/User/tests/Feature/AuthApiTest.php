@@ -7,6 +7,7 @@ use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Modules\User\Events\GuestSignedIn;
 use Modules\User\Notifications\OneTimePasswordNotification;
@@ -15,12 +16,22 @@ use Modules\User\Support\SmsChannel;
 
 const PHONE = '+201012345678';
 
-function signIn(array $input = [], ?string $token = null): Illuminate\Testing\TestResponse
+function authenticate(string $action, array $input, ?string $token = null): TestResponse
 {
     auth()->forgetGuards();
 
     return test()->withHeaders($token === null ? [] : ['Authorization' => "Bearer {$token}"])
-        ->postJson('api/v1/auth/sign-in', ['name' => 'Mona', 'phone' => PHONE, ...$input]);
+        ->postJson("api/v1/auth/{$action}", ['phone' => PHONE, ...$input]);
+}
+
+function signIn(array $input, ?string $token = null): TestResponse
+{
+    return authenticate('sign-in', $input, $token);
+}
+
+function register(array $input, ?string $token = null): TestResponse
+{
+    return authenticate('register', ['name' => 'Mona', ...$input], $token);
 }
 
 function issueCode(): string
@@ -102,9 +113,9 @@ describe('one-time code', function (): void {
     });
 });
 
-describe('sign in', function (): void {
+describe('register', function (): void {
     it('registers a new number and returns a token', function (): void {
-        $response = signIn(['phone' => '01012345678', 'code' => issueCode()])
+        $response = register(['phone' => '01012345678', 'code' => issueCode()])
             ->assertOk()
             ->assertJson(['data' => ['name' => 'Mona', 'phone' => PHONE, 'is_guest' => false]]);
 
@@ -112,26 +123,54 @@ describe('sign in', function (): void {
         expect(User::query()->count())->toBe(1);
     });
 
-    it('signs in to the existing account and takes the new name', function (): void {
-        $user = User::factory()->create(['name' => 'Old', 'phone' => PHONE]);
-
-        signIn(['code' => issueCode()])->assertOk()->assertJson(['data' => ['id' => $user->id, 'name' => 'Mona']]);
-
-        expect(User::query()->count())->toBe(1);
-    });
-
     it('turns the guest into the registered user and replaces the guest\'s token', function (): void {
-        Event::fake([GuestSignedIn::class]);
         $guest = User::factory()->guest()->create();
         $guestToken = $guest->issueToken();
 
-        signIn(['code' => issueCode()], $guestToken)->assertOk()->assertJson(['data' => ['id' => $guest->id, 'is_guest' => false]]);
+        register(['code' => issueCode()], $guestToken)->assertOk()->assertJson(['data' => ['id' => $guest->id, 'is_guest' => false]]);
 
-        Event::assertNotDispatched(GuestSignedIn::class);
         expect(PersonalAccessToken::findToken($guestToken))->toBeNull();
     });
 
-    it('merges the guest into the account that already has the number', function (): void {
+    it('leaves a registered user alone when someone registers another number on their phone', function (): void {
+        $other = User::factory()->create(['name' => 'Other']);
+
+        register(['code' => issueCode()], $other->issueToken())->assertOk();
+
+        expect($other->fresh()->name)->toBe('Other')
+            ->and($other->tokens()->count())->toBe(1)
+            ->and(User::query()->count())->toBe(2);
+    });
+
+    it('refuses a number that is already registered, whose code can then sign in', function (): void {
+        $user = User::factory()->create(['name' => 'Old', 'phone' => PHONE]);
+        $code = issueCode();
+
+        register(['code' => $code])->assertConflict()->assertJsonPath('error.code', 'conflict');
+        signIn(['code' => $code])->assertOk()->assertJson(['data' => ['id' => $user->id, 'name' => 'Old']]);
+    });
+});
+
+describe('sign in', function (): void {
+    it('signs in with the phone number and code only', function (): void {
+        $user = User::factory()->create(['name' => 'Old', 'phone' => PHONE]);
+
+        signIn(['phone' => '01012345678', 'code' => issueCode()])
+            ->assertOk()
+            ->assertJson(['data' => ['id' => $user->id, 'name' => 'Old', 'is_guest' => false]])
+            ->assertJsonStructure(['data' => ['token']]);
+    });
+
+    it('refuses a number that is not registered, whose code can then register it', function (): void {
+        $code = issueCode();
+
+        signIn(['code' => $code])->assertNotFound()->assertJsonPath('error.code', 'not_found');
+        expect(User::query()->count())->toBe(0);
+
+        register(['code' => $code])->assertOk();
+    });
+
+    it('merges the guest into the account', function (): void {
         Event::fake([GuestSignedIn::class]);
         $user = User::factory()->create(['phone' => PHONE]);
         $guest = User::factory()->guest()->create();
@@ -144,46 +183,51 @@ describe('sign in', function (): void {
             ->and(PersonalAccessToken::findToken($guestToken))->toBeNull();
     });
 
-    it('leaves a registered user alone when someone signs in with another number on their phone', function (): void {
-        $other = User::factory()->create(['name' => 'Other']);
+    it('keeps the user\'s other devices signed in', function (): void {
+        $user = User::factory()->create(['phone' => PHONE]);
+        $otherToken = $user->issueToken();
 
-        signIn(['code' => issueCode()], $other->issueToken())->assertOk();
+        signIn(['code' => issueCode()], $otherToken)->assertOk();
 
-        expect($other->fresh()->name)->toBe('Other')
-            ->and($other->tokens()->count())->toBe(1)
-            ->and(User::query()->count())->toBe(2);
+        expect(PersonalAccessToken::findToken($otherToken))->not->toBeNull();
+    });
+});
+
+describe('the code', function (): void {
+    beforeEach(function (): void {
+        User::factory()->create(['phone' => PHONE]);
     });
 
-    it('refuses a wrong code and changes nothing', function (): void {
-        $code = issueCode();
+    it('is refused when wrong, even before saying whether the number is registered', function (string $action, string $phone): void {
+        $code = app(OneTimePassword::class)->issue($phone);
 
-        signIn(['code' => $code === '000000' ? '111111' : '000000'])
+        authenticate($action, ['name' => 'Mona', 'phone' => $phone, 'code' => $code === '000000' ? '111111' : '000000'])
             ->assertBadRequest()
             ->assertJsonPath('error.code', 'bad_request');
 
-        expect(User::query()->count())->toBe(0);
-    });
+        expect(User::query()->count())->toBe(1);
+    })->with(['sign-in', 'register'])->with(['registered' => PHONE, 'new' => '+201112345678']);
 
-    it('refuses a code when none was sent, and one sent to another number', function (): void {
+    it('is refused when none was sent, or when it was sent to another number', function (): void {
         signIn(['code' => '123456'])->assertBadRequest();
         signIn(['phone' => '01112345678', 'code' => issueCode()])->assertBadRequest();
     });
 
-    it('takes a code once', function (): void {
+    it('works once', function (): void {
         $code = issueCode();
 
         signIn(['code' => $code])->assertOk();
         signIn(['code' => $code])->assertBadRequest();
     });
 
-    it('refuses an expired code', function (): void {
+    it('expires', function (): void {
         $code = issueCode();
         $this->travel(OneTimePassword::MINUTES_VALID * 60 + 1)->seconds();
 
         signIn(['code' => $code])->assertBadRequest();
     });
 
-    it('refuses even the right code after too many wrong ones, until a new code is sent', function (): void {
+    it('stops working after too many wrong ones, until a new code is sent', function (): void {
         $code = issueCode();
 
         foreach (range(1, OneTimePassword::MAX_ATTEMPTS) as $ignored) {
@@ -193,18 +237,20 @@ describe('sign in', function (): void {
         signIn(['code' => $code])->assertBadRequest();
         signIn(['code' => issueCode()])->assertOk();
     });
-
-    it('needs a name, a phone number and a six-digit code', function (array $input, string $field): void {
-        signIn(['code' => '123456', ...$input])->assertUnprocessable()->assertJsonValidationErrors($field);
-    })->with([
-        'no name' => [['name' => ''], 'name'],
-        'long name' => [['name' => str_repeat('a', 101)], 'name'],
-        'no phone' => [['phone' => null], 'phone'],
-        'bad phone' => [['phone' => '123'], 'phone'],
-        'no code' => [['code' => null], 'code'],
-        'short code' => [['code' => '12345'], 'code'],
-    ]);
 });
+
+it('refuses missing or malformed input', function (string $action, array $input, string $field): void {
+    authenticate($action, ['name' => 'Mona', 'code' => '123456', ...$input])->assertUnprocessable()->assertJsonValidationErrors($field);
+})->with([
+    'register without a name' => ['register', ['name' => ''], 'name'],
+    'register with a long name' => ['register', ['name' => str_repeat('a', 101)], 'name'],
+    'register without a phone' => ['register', ['phone' => null], 'phone'],
+    'register without a code' => ['register', ['code' => null], 'code'],
+    'sign in without a phone' => ['sign-in', ['phone' => null], 'phone'],
+    'sign in with a bad phone' => ['sign-in', ['phone' => '123'], 'phone'],
+    'sign in without a code' => ['sign-in', ['code' => null], 'code'],
+    'sign in with a short code' => ['sign-in', ['code' => '12345'], 'code'],
+]);
 
 it('signs out of this device only', function (): void {
     $user = User::factory()->create();

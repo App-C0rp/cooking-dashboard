@@ -111,7 +111,7 @@ it('keeps a guest\'s favourites when they register', function (): void {
     $guest = User::factory()->guest()->create();
     addFavorites($guest, $recipe = Recipe::factory()->published()->create());
 
-    $this->withToken($guest->issueToken())->postJson('api/v1/auth/sign-in', [
+    $this->withToken($guest->issueToken())->postJson('api/v1/auth/register', [
         'name' => 'Mona', 'phone' => '+201012345678', 'code' => app(OneTimePassword::class)->issue('+201012345678'),
     ])->assertOk();
 
@@ -127,7 +127,7 @@ it('adds a guest\'s favourites to the account they sign in to, without repeats',
     addFavorites($guest, $both, $guestOnly);
 
     $this->withToken($guest->issueToken())->postJson('api/v1/auth/sign-in', [
-        'name' => 'Mona', 'phone' => '+201012345678', 'code' => app(OneTimePassword::class)->issue('+201012345678'),
+        'phone' => '+201012345678', 'code' => app(OneTimePassword::class)->issue('+201012345678'),
     ])->assertOk();
 
     expect(FavoriteRecipe::query()->where('user_id', $account->id)->pluck('recipe_id')->all())

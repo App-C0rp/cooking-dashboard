@@ -8,36 +8,37 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Modules\User\Events\GuestSignedIn;
 use Modules\User\Exceptions\InvalidOneTimePasswordException;
+use Modules\User\Exceptions\PhoneNotRegisteredException;
 use Modules\User\Support\OneTimePassword;
 
 /**
- * Signs in with a phone number and its code, registering the number the first time. A guest who signs in becomes the
- * registered user, or is merged into the account that already has the number.
+ * Signs in to the account that has the phone number. A guest who signs in is merged into it.
  */
 class SignInService
 {
     /**
      * @throws InvalidOneTimePasswordException
+     * @throws PhoneNotRegisteredException
      */
-    public function execute(string $name, string $phone, string $code, ?User $currentUser): User
+    public function execute(string $phone, string $code, ?User $currentUser): User
     {
-        throw_unless(app(OneTimePassword::class)->redeem($phone, $code), InvalidOneTimePasswordException::class);
+        return app(OneTimePassword::class)->redeem($phone, $code, function () use ($phone, $currentUser): User {
+            $user = User::query()->firstWhere('phone', $phone) ?? throw new PhoneNotRegisteredException;
 
-        $guest = $currentUser?->isGuest() ? $currentUser : null;
-
-        return DB::transaction(function () use ($name, $phone, $guest): User {
-            $user = User::query()->firstWhere('phone', $phone) ?? $guest ?? new User;
-            $user->fill(['name' => $name, 'phone' => $phone])->save();
-            $guest?->tokens()->delete();
-
-            if ($guest === null || $user->is($guest)) {
-                return $user;
+            if ($currentUser?->isGuest()) {
+                $this->mergeGuest($currentUser, $user);
             }
 
-            GuestSignedIn::dispatch($guest, $user);
-            $guest->delete();
-
             return $user;
+        });
+    }
+
+    private function mergeGuest(User $guest, User $user): void
+    {
+        DB::transaction(function () use ($guest, $user): void {
+            GuestSignedIn::dispatch($guest, $user);
+            $guest->tokens()->delete();
+            $guest->delete();
         });
     }
 }
