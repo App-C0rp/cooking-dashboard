@@ -6,6 +6,7 @@ namespace Modules\Recipe\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Modules\Recipe\Http\Resources\RecipeResource;
@@ -15,6 +16,7 @@ use Modules\Recipe\Models\Recipe;
 /**
  * The favourite recipes of the user the token belongs to, a guest or a registered user.
  */
+#[Group('Favourites', weight: 40)]
 class FavoriteController extends Controller
 {
     /**
