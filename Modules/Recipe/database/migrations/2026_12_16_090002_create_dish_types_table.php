@@ -13,7 +13,7 @@ return new class extends Migration
         Schema::create('dish_types', function (Blueprint $table): void {
             $table->id();
             $table->json('name');
-            $table->string('name_ar')->storedAs("name ->> '$.ar'")->unique();
+            $table->string('name_ar')->storedAsJson('name->ar')->unique();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });
