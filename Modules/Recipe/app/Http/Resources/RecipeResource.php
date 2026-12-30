@@ -14,6 +14,7 @@ use Modules\Recipe\Models\Recipe;
 /**
  * A recipe as a card (lists load it without `steps`) or in full (the recipe page). When the user may not see the
  * recipe's content (see `RecipePolicy::viewContent()`), `is_locked` is true, the steps are `null` and the video keeps only its length (`url` is `null`).
+ * `is_favorite` is about the user whose token was sent; without a token it is false.
  * `cost_per_person` and the ingredient quantities are for one person.
  *
  * @mixin Recipe
@@ -25,7 +26,7 @@ class RecipeResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $isLocked = $this->isLockedFor($request->user());
+        $isLocked = $this->isLockedFor($request->user('sanctum'));
 
         return [
             'id' => $this->id,
@@ -37,6 +38,7 @@ class RecipeResource extends JsonResource
             'is_featured' => $this->is_featured,
             'is_free' => $this->is_free,
             'is_locked' => $isLocked,
+            'is_favorite' => $this->is_favorite,
             'has_video' => $this->hasVideo(),
             'steps' => $this->whenHas('steps', fn () => $isLocked ? null : RecipeStepResource::collection($this->steps)),
             'published_at' => $this->published_at,

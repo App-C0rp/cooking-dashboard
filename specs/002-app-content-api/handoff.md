@@ -28,7 +28,7 @@ Written 2026-12-24 so that a session on another machine (for example Claude Code
 
 ## Decisions made in chat (not all are in the other files)
 
-- **No users yet.** Every app endpoint is public. Don't build users, subscriptions, saved recipes or provider integrations until the user brings them back.
+- **Users and favourites are built** (2026-12-30, `Modules/User` and `favorite_recipes` in `Modules/Recipe`): guests and registered users (name, phone, one-time code). Content endpoints stay public. No SMS provider is chosen yet (`SmsChannel` logs the code and fails in production). Don't build subscriptions or provider integrations until the user brings them back.
 - **Endpoints**: `/v1/carousel` (not `/v1/home`); chef picks and Explore both use `/v1/recipes`. Chef picks = `?tags=<slug>&upcoming_meal=1`. The app asks for the upcoming meal explicitly, so search and other lists never change with the time of day.
 - **Slugs** (done in PR 1): admins type a fixed slug for tags and meals; renaming never changes it. `RamadanMeal` values are meal slugs (`iftar`, `suhoor`), the user's design. Dish types have no slug.
 - **Explore tiles are dish types only**, not meals. Home's "اكتشف وصفات الشيف" row is a preview of Explore (the first reels).

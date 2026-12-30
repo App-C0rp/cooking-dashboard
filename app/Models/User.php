@@ -2,31 +2,34 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * An app user: a guest, or a registered user whose phone number (E.164) was confirmed with a one-time code. There is
+ * no password: both are known by their Sanctum token. The User module creates them and signs them in.
+ */
+#[Fillable(['name', 'phone'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory;
+
+    private const string TOKEN_NAME = 'app';
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * A phone number is saved only once it is confirmed, so a user without one is a guest.
      */
-    protected function casts(): array
+    public function isGuest(): bool
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->phone === null;
+    }
+
+    public function issueToken(): string
+    {
+        return $this->createToken(self::TOKEN_NAME)->plainTextToken;
     }
 }

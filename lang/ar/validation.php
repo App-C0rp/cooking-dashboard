@@ -206,6 +206,7 @@ return [
             'budget_level_id' => 'مستوى الميزانية',
         ],
         'otp' => 'رمز التحقق',
+        'code' => 'رمز التحقق',
         'invitation_id' => 'معرّف الدعوة',
         'password_confirmation' => 'تأكيد كلمة المرور',
         'type' => 'نوع المرفق',

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Admin;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
 
         Relation::enforceMorphMap([
             'admin' => Admin::class,
+            'user' => User::class,
         ]);
     }
 

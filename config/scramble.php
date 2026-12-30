@@ -55,7 +55,7 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'The Orange Foodies app API. Every endpoint is public for now. Send `Accept-Language` (`ar` or `en`) for translated texts; other languages fall back to Arabic.',
+        'description' => 'The Orange Foodies app API. Recipes, dish types, the carousel and the Ramadan card are public; favourites need a token, from `POST /auth/guest` or `POST /auth/sign-in`, sent as `Authorization: Bearer <token>`. Send the token to the public endpoints too, so `is_favorite` is right. Send `Accept-Language` (`ar` or `en`) for translated texts; other languages fall back to Arabic.',
     ],
 
     'ui' => [
@@ -204,6 +204,5 @@ return [
      *     ],
      * ],
      */
-    // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-    'security_strategy' => null,
+    'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
 ];

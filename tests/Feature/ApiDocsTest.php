@@ -12,7 +12,18 @@ function apiDocs(): array
 }
 
 it('documents every app endpoint', function (): void {
-    expect(array_keys(apiDocs()['paths']))->toEqualCanonicalizing(['/ramadan', '/carousel', '/dish-types', '/recipes', '/recipes/{recipe}']);
+    expect(array_keys(apiDocs()['paths']))->toEqualCanonicalizing([
+        '/ramadan', '/carousel', '/dish-types', '/recipes', '/recipes/{recipe}', '/favorites', '/favorites/{recipe}',
+        '/auth/guest', '/auth/otp', '/auth/sign-in', '/auth/sign-out', '/auth/me',
+    ]);
+});
+
+it('documents which endpoints need a token', function (): void {
+    $documentation = apiDocs();
+
+    expect($documentation['security'])->toBe([['http' => []]])
+        ->and($documentation['paths']['/favorites']['get'])->not->toHaveKey('security')
+        ->and($documentation['paths']['/recipes']['get']['security'])->toBe([]);
 });
 
 it('documents the recipe filters', function (): void {

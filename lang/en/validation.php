@@ -206,6 +206,7 @@ return [
             'budget_level_id' => 'Budget Level',
         ],
         'otp' => 'OTP',
+        'code' => 'Code',
         'invitation_id' => 'Invitation ID',
         'password_confirmation' => 'Password Confirmation',
         'type' => 'Type',
