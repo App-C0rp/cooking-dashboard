@@ -1,0 +1,11 @@
+{
+    "name": "Ramadan",
+    "alias": "ramadan",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Ramadan\\Providers\\RamadanServiceProvider"
+    ],
+    "files": []
+}

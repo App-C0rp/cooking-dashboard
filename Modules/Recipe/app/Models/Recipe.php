@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Traits\FilterableWithModule;
 use App\Traits\HasImage;
 use App\Traits\HasVideo;
+use Closure;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -128,6 +129,14 @@ class Recipe extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<FavoriteRecipe, $this>
+     */
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(FavoriteRecipe::class);
+    }
+
+    /**
      * @param  Builder<static>  $query
      */
     #[Scope]
@@ -137,14 +146,39 @@ class Recipe extends Model implements HasMedia
     }
 
     /**
-     * What a recipe card needs: every column but the steps, with the image, the video, the dish type, the meals and the tags.
+     * What a recipe card needs: every column but the steps, with the image, the video, the dish type, the meals, the
+     * tags, and whether it is a favourite of the viewer (never, without one).
      *
      * @param  Builder<static>  $query
      */
     #[Scope]
-    protected function forCard(Builder $query): void
+    protected function forCard(Builder $query, ?User $viewer): void
     {
-        $query->select(self::CARD_COLUMNS)->with(['image', 'video', 'dishType.image', 'meals.image', 'tags']);
+        $query->select($query->qualifyColumns(self::CARD_COLUMNS))->with(['image', 'video', 'dishType.image', 'meals.image', 'tags'])
+            ->withExists(self::isFavoriteOf($viewer));
+    }
+
+    /**
+     * The user's favourites, the last added first.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function favoritesOf(Builder $query, User $user): void
+    {
+        $query->join('favorite_recipes', 'favorite_recipes.recipe_id', '=', $query->qualifyColumn('id'))
+            ->where('favorite_recipes.user_id', $user->id)
+            ->orderByDesc('favorite_recipes.id');
+    }
+
+    /**
+     * The `is_favorite` attribute, for `withExists()` and `loadExists()`.
+     *
+     * @return array<string, Closure>
+     */
+    public static function isFavoriteOf(?User $viewer): array
+    {
+        return ['favorites as is_favorite' => fn (Builder $query): Builder => $query->where('user_id', $viewer?->id)];
     }
 
     /**

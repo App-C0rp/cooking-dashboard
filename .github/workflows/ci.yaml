@@ -19,7 +19,7 @@ defaults:
 
 env:
   PHP_VERSION: "8.5"
-  PHP_EXTENSIONS: mbstring, pdo_mysql, pdo_sqlite, zip, exif, pcntl, bcmath, intl, gd
+  PHP_EXTENSIONS: mbstring, pdo_mysql, pdo_sqlite, zip, exif, pcntl, bcmath, intl, gd, calendar
 
 jobs:
   build:

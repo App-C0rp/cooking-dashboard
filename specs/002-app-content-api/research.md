@@ -31,7 +31,7 @@
 
 ## R5. Meal slugs and the upcoming meal filter
 
-- **Decision**: `meals.slug` (`string(100)`, unique), typed by the admin on the meal form with the same pattern and help text as tags, telling the admin that `iftar` and `suhoor` drive chef picks. The recipe filter's `meal` parameter takes a slug instead of an id. A new `upcoming_meal` parameter (true) asks `RamadanClock` for the upcoming `RamadanMeal` and filters by the meal whose slug is its value.
+- **Decision**: `meals.slug` (`string(100)`, unique), typed by the admin on the meal form with the same pattern and help text as tags, telling the admin that `iftar` and `suhoor` drive chef picks. The recipe filter's `meal` parameter takes a slug instead of an id. A new `upcoming_meal` parameter (true) asks `RamadanMeal::upcoming()` (which reads `RamadanClock`; the user chose this on 2026-12-24 so Recipe uses only Ramadan's enum, per standards §4.3) for the upcoming meal and filters by the meal whose slug is its value.
 - **Rationale**: user's design (2026-12-24). Ids differ between environments; slugs don't. Making the app ask explicitly keeps search, Explore and "see all" independent of the time of day (spec US3 AC7).
 - **Alternatives considered**: apply the upcoming meal whenever `tags` is sent (lists would change silently with the clock); a "Ramadan meal" column on meals (user preferred the enum + slug).
 
@@ -40,6 +40,7 @@
 - **Finding**: laravel/scout 11.11.0's `DatabaseEngine` searches only the columns named by the keys of `toSearchableArray()`, with `orWhere(column, 'like', …)` on the model's own table (read from the source on 2026-12-24). JSON paths such as `title->ar` work, but ingredient text sits in `recipe_ingredients`, another table. Searching ingredients through Scout's database driver needs a copy of the ingredient text on `recipes`, kept in step whenever ingredients change.
 - **Decision** (user, 2026-12-24): no Scout yet. A `search` method on `RecipeFilter`: at least 2 characters after trimming, matching `title->ar`, `title->en`, or any ingredient's `text->ar` / `text->en` (`whereHas`), with values bound. Moving to Meilisearch later means adding Scout then and changing this one method.
 - **Alternative (the user's earlier choice)**: Scout with the database driver, plus an `ingredients_text` column on `recipes` rebuilt after every recipe save. More code and a denormalized column, for the same results as the filter today.
+- **Letter case** (found while building it): MySQL compares text read from JSON (`json_unquote`, collation `utf8mb4_bin`) case-sensitively, so the filter compares `lower(column)` with a lowercased term, and escapes `%` and `_` with `ESCAPE '!'` (MySQL and SQLite have different default escape characters).
 - **Arabic note**: spatie/laravel-translatable stores json with `JSON_UNESCAPED_UNICODE`, so `LIKE '%عدس%'` on a JSON path matches Arabic text.
 
 ## R7. Generated API documentation
@@ -47,6 +48,7 @@
 - **Decision**: `dedoc/scramble` v0.13.55 (latest stable; PHP ^8.1, Laravel 10–13; about 3.9M downloads a month). It documents the `api/v1` routes from their Form Requests, filters and Resources. Its `RestrictedDocsAccess` middleware lets everyone in locally, and elsewhere asks the `viewApiDocs` gate. Define that gate in `AppServiceProvider` to allow a signed-in admin: `auth('admin')->check()`, because the dashboard signs in on the `admin` guard, not the default one. Add `@queryParam`-style PHPDoc on `RecipeFilter` methods only where Scramble can't infer a parameter.
 - **Rationale**: FR-012, docs that follow the code.
 - **Note**: pre-1.0, so a minor update can change output; pin with `^0.13`.
+- **Found while building it**: Scramble can't follow `ApiResponse::toResponse()` (it documented only the error shapes), the `paginateFilter()` scope, the eloquent-filter classes, or spatie/laravel-translatable (it typed `title` as an array). Small extensions in `app/Support/ApiDocs` (registered in `config/scramble.php`) teach it each one, and `#[QueryParameter]` attributes on `RecipeController::index` document the filters, because PHPDoc on `RecipeFilter` is never read.
 
 ## R8. Recipe cards show video length when locked
 
