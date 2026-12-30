@@ -6,8 +6,10 @@ namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 
+#[Group('Authentication', weight: 50)]
 class SignOutController extends Controller
 {
     /**

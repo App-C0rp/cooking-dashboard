@@ -6,10 +6,12 @@ namespace Modules\Recipe\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Modules\Recipe\Http\Resources\RecipeResource;
 use Modules\Recipe\Models\Carousel;
 
+#[Group('Home', weight: 10)]
 class ShowTodayCarouselController extends Controller
 {
     /**

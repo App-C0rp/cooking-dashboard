@@ -7,9 +7,11 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Modules\User\Http\Resources\UserResource;
 use Symfony\Component\HttpFoundation\Response;
 
+#[Group('Authentication', weight: 50)]
 class CreateGuestController extends Controller
 {
     /**

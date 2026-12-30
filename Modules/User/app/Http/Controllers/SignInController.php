@@ -6,11 +6,13 @@ namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Modules\User\Http\Requests\SignInRequest;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Services\SignInService;
 use Modules\User\Support\EgyptianMobileNumber;
 
+#[Group('Authentication', weight: 50)]
 class SignInController extends Controller
 {
     /**

@@ -6,9 +6,11 @@ namespace Modules\Recipe\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Modules\Recipe\Http\Resources\DishTypeResource;
 use Modules\Recipe\Models\DishType;
 
+#[Group('Recipe filters', weight: 20)]
 class DishTypeController extends Controller
 {
     /**
