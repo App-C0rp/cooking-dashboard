@@ -20,6 +20,7 @@ use Modules\Recipe\Filament\Resources\Meals\Pages\ListMeals;
 use Modules\Recipe\Filament\Resources\Recipes\RecipeResource;
 use Modules\Recipe\Filament\Resources\Tags\TagResource;
 use Modules\Recipe\Models\Recipe;
+use Modules\User\Filament\Resources\Users\UserResource;
 use Spatie\Permission\Models\Permission;
 
 it('lets a super admin manage roles and every resource', function (): void {
@@ -38,6 +39,7 @@ it('offers only the current dashboard pages', function (): void {
         DishTypeResource::class,
         TagResource::class,
         CarouselResource::class,
+        UserResource::class,
     ]);
 });
 
