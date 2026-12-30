@@ -26,7 +26,6 @@ class RecipeIngredientResource extends JsonResource
             'text' => $this->text,
             'quantity' => $this->quantity,
             'unit' => $this->unit === null ? null : EnumResource::make($this->unit),
-            'translations' => $this->getTranslations(),
         ];
     }
 }

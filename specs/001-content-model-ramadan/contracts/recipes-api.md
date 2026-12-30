@@ -32,10 +32,10 @@ Unchanged rules: draft returns 404, and a locked recipe returns `null` steps and
 {
   "cost_per_person": "22.50",
   "is_featured": true,
-  "dish_type": { "id": 1, "name": "شوربة", "translations": {"name": {"ar": "شوربة", "en": "Soup"}}, "image": { } },
-  "meals": [ { "id": 1, "name": "فطار", "translations": { }, "image": { } } ],
-  "tags": [ { "id": 3, "name": "شيف لينا", "translations": { } } ],
-  "ingredients": [ { "id": 301, "text": "بيض", "quantity": "2.00", "unit": {"value": "piece", "label": "حباية"}, "translations": { } } ]
+  "dish_type": { "id": 1, "name": "شوربة", "image": { } },
+  "meals": [ { "id": 1, "name": "فطار", "image": { } } ],
+  "tags": [ { "id": 3, "name": "شيف لينا" } ],
+  "ingredients": [ { "id": 301, "text": "بيض", "quantity": "2.00", "unit": {"value": "piece", "label": "حباية"} } ]
 }
 ```
 

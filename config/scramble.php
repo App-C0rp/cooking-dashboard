@@ -1,7 +1,5 @@
 <?php
 
-use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
-
 return [
     /*
      * Which routes to document. String or array form; use Scramble::routes() for custom selection.
@@ -55,7 +53,7 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'The Orange Foodies app API. Recipes, dish types, the carousel and the Ramadan card are public; favourites need a token, from `POST /auth/guest`, `POST /auth/register` or `POST /auth/sign-in`, sent as `Authorization: Bearer <token>`. Send the token to the public endpoints too, so `is_favorite` is right. Send `Accept-Language` (`ar` or `en`) for translated texts; other languages fall back to Arabic.',
+        'description' => 'The Orange Foodies app API. Recipes, dish types, meals, tags, the carousel and the Ramadan card are public; favourites need a token, from `POST /auth/guest`, `POST /auth/register` or `POST /auth/sign-in`, sent as `Authorization: Bearer <token>`. Send the token to the public endpoints too, so `is_favorite` is right. Send `Accept-Language` (`ar` or `en`) with every request: each text comes back in that language only. Without it, or with another language, texts are in Arabic; a text with no translation in the language asked for is in Arabic too.',
     ],
 
     'ui' => [
@@ -170,12 +168,13 @@ return [
      */
     'flatten_deep_query_parameters' => true,
 
+    // The docs are public in every environment, so Scramble's `RestrictedDocsAccess` is left out on purpose.
     'middleware' => [
         'web',
-        RestrictedDocsAccess::class,
     ],
 
     'extensions' => [
+        App\Support\ApiDocs\AcceptLanguageHeaderExtension::class,
         App\Support\ApiDocs\ApiResponseTypeExtension::class,
         App\Support\ApiDocs\ApiResponseToSchema::class,
         App\Support\ApiDocs\PaginateFilterReturnTypeExtension::class,

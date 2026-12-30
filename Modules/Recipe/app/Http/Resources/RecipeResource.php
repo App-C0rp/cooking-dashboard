@@ -42,7 +42,6 @@ class RecipeResource extends JsonResource
             'has_video' => $this->hasVideo(),
             'steps' => $this->whenHas('steps', fn () => $isLocked ? null : RecipeStepResource::collection($this->steps)),
             'published_at' => $this->published_at,
-            'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
             'video' => $this->when($this->relationLoaded('video'), fn (): ?VideoResource => match (true) {
                 ! $this->hasVideo() => null,

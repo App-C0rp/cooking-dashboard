@@ -2,18 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Models\Admin;
-
 function apiDocs(): array
 {
-    test()->actingAs(Admin::factory()->create(), 'admin');
-
     return test()->getJson('docs/api.json')->assertOk()->json();
 }
 
 it('documents every app endpoint', function (): void {
     expect(array_keys(apiDocs()['paths']))->toEqualCanonicalizing([
-        '/ramadan', '/carousel', '/dish-types', '/recipes', '/recipes/{recipe}', '/favorites', '/favorites/{recipe}',
+        '/ramadan', '/carousel', '/dish-types', '/meals', '/tags', '/recipes', '/recipes/{recipe}', '/favorites', '/favorites/{recipe}',
         '/auth/guest', '/auth/otp', '/auth/register', '/auth/sign-in', '/auth/sign-out', '/auth/me',
     ]);
 });
@@ -46,17 +42,22 @@ it('documents translatable fields as text in the request\'s language', function 
     $recipe = apiDocs()['components']['schemas']['RecipeResource']['properties'];
 
     expect($recipe['title'])->toBe(['type' => ['string', 'null']])
-        ->and($recipe['translations']['additionalProperties']['additionalProperties'])->toBe(['type' => ['string', 'null']]);
+        ->and($recipe)->not->toHaveKey('translations');
 });
 
-it('shows the docs only to a signed-in dashboard admin outside local', function (string $uri): void {
-    $this->get($uri)->assertForbidden();
+it('documents the language header on every endpoint', function (): void {
+    $operations = collect(apiDocs()['paths'])->flatMap(fn (array $path): array => array_values(array_intersect_key($path, array_flip(['get', 'post', 'put', 'patch', 'delete']))));
 
-    $this->actingAs(Admin::factory()->create(), 'admin')->get($uri)->assertOk();
+    expect($operations)->not->toBeEmpty()->each(fn ($operation) => $operation->parameters->toContain([
+        'name' => 'Accept-Language',
+        'in' => 'header',
+        'description' => 'The language of every text in the response.',
+        'schema' => ['type' => 'string', 'enum' => ['ar', 'en'], 'default' => 'ar'],
+    ]));
+});
+
+it('shows the docs to everyone, also outside local', function (string $uri): void {
+    $this->app['env'] = 'production';
+
+    $this->get($uri)->assertOk();
 })->with(['docs/api', 'docs/api.json']);
-
-it('shows the docs to everyone locally', function (): void {
-    $this->app['env'] = 'local';
-
-    $this->get('docs/api.json')->assertOk();
-});
