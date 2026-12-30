@@ -14,6 +14,27 @@ it('documents every app endpoint', function (): void {
     ]);
 });
 
+it('lists the endpoints by group, with everything about the user last', function (): void {
+    $documentation = apiDocs();
+    $endpointsByGroup = collect($documentation['paths'])
+        ->flatMap(fn (array $path, string $uri): array => collect($path)
+            ->only(['get', 'post', 'put', 'delete'])
+            ->map(fn (array $operation, string $method): array => ['group' => $operation['tags'][0], 'endpoint' => "{$method} {$uri}"])
+            ->values()->all())
+        ->mapToGroups(fn (array $row): array => [$row['group'] => $row['endpoint']])
+        ->toArray();
+
+    expect($endpointsByGroup)->toBe([
+        'Home' => ['get /ramadan', 'get /carousel'],
+        'Recipe filters' => ['get /dish-types', 'get /meals', 'get /tags'],
+        'Recipes' => ['get /recipes', 'get /recipes/{recipe}'],
+        'Favourites' => ['get /favorites', 'put /favorites/{recipe}', 'delete /favorites/{recipe}'],
+        'Authentication' => [
+            'post /auth/guest', 'post /auth/otp', 'post /auth/register', 'post /auth/sign-in', 'get /auth/me', 'post /auth/sign-out',
+        ],
+    ])->and(array_column($documentation['tags'], 'name'))->toBe(array_keys($endpointsByGroup));
+});
+
 it('documents which endpoints need a token', function (): void {
     $documentation = apiDocs();
 

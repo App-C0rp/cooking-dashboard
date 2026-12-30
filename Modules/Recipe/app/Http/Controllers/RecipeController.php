@@ -6,12 +6,14 @@ namespace Modules\Recipe\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Modules\Recipe\Http\Resources\RecipeResource;
 use Modules\Recipe\ModelFilters\RecipeFilter;
 use Modules\Recipe\Models\Recipe;
 
+#[Group('Recipes', weight: 30)]
 class RecipeController extends Controller
 {
     /**

@@ -6,6 +6,7 @@ namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Support\Facades\Notification;
 use Modules\User\Http\Requests\SendOneTimePasswordRequest;
 use Modules\User\Notifications\OneTimePasswordNotification;
@@ -13,6 +14,7 @@ use Modules\User\Support\EgyptianMobileNumber;
 use Modules\User\Support\OneTimePassword;
 use Modules\User\Support\SmsChannel;
 
+#[Group('Authentication', weight: 50)]
 class SendOneTimePasswordController extends Controller
 {
     /**

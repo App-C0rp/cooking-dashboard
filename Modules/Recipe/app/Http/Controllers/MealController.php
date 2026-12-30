@@ -6,9 +6,11 @@ namespace Modules\Recipe\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\V1\ApiResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Modules\Recipe\Http\Resources\MealResource;
 use Modules\Recipe\Models\Meal;
 
+#[Group('Recipe filters', weight: 20)]
 class MealController extends Controller
 {
     /**
