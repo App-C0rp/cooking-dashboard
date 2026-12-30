@@ -1,8 +1,8 @@
 # Contract: app endpoints (`/api/v1`)
 
-All endpoints are public `GET`s and answer through `ApiResponse`. Dates are ISO-8601 in UTC. Translatable fields return the request's language plus `translations`. Enums return `{value, label}`.
+All endpoints are public `GET`s and answer through `ApiResponse`. Dates are ISO-8601 in UTC. Translatable fields return only the request's language (`Accept-Language`: `ar` or `en`, Arabic otherwise). Enums return `{value, label}`.
 
-A **recipe card** is `RecipeResource` without `steps` and `ingredients`: `id, title, description, cook_minutes, difficulty, cost_per_person, is_featured, is_free, is_locked, has_video, published_at, translations, image, video, dish_type, meals, tags`.
+A **recipe card** is `RecipeResource` without `steps` and `ingredients`: `id, title, description, cook_minutes, difficulty, cost_per_person, is_featured, is_free, is_locked, has_video, published_at, image, video, dish_type, meals, tags`.
 
 ## GET /ramadan (new)
 
@@ -34,8 +34,12 @@ No active carousel today: `{"data": []}`.
 Every dish type in the admin's order, for Explore's tiles. Not paginated.
 
 ```json
-{"data": [{"id": 3, "name": "الحلويات", "translations": {"name": {"ar": "الحلويات", "en": "Desserts"}}, "image": {"url": "..."}}]}
+{"data": [{"id": 3, "name": "الحلويات", "image": {"url": "..."}}]}
 ```
+
+## GET /meals and GET /tags (new)
+
+Every meal in the admin's order (`id, slug, name, image`), and every tag, oldest first (`id, slug, name`). Their slugs are the values of the `meal` and `tags` filters. Not paginated.
 
 ## GET /recipes (changed)
 
@@ -67,4 +71,4 @@ Invalid or unknown filter values return `200` with an empty list, never `422` (s
 
 ## Docs
 
-`GET /docs/api` (Scramble): open locally; elsewhere only to a signed-in dashboard admin.
+`GET /docs/api` (Scramble): public in every environment.

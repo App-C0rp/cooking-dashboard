@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Recipe\Models\Tag;
 
 /**
- * A recipe tag. Only its name is translated for the app; the slug is internal.
+ * A recipe tag. Its slug is what `?tags=` filters by.
  *
  * @mixin Tag
  */
@@ -24,7 +24,6 @@ class TagResource extends JsonResource
             'id' => $this->id,
             'slug' => $this->slug,
             'name' => $this->name,
-            'translations' => ['name' => $this->getTranslations('name')],
         ];
     }
 }

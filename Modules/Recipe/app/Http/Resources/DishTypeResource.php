@@ -22,7 +22,6 @@ class DishTypeResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
         ];
     }

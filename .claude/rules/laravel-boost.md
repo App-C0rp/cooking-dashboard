@@ -131,7 +131,7 @@ protected function isAccessible(User $user, ?string $path = null): bool
 ### APIs & Eloquent Resources
 - For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
 - Nested child routes use scoped bindings (`->scopeBindings()` on the group, or `->scoped()`), with the child route parameter named after the parent's relation (e.g. `->parameters(['fields' => 'formField'])` → `FlowTemplate::formFields()`) — no manual "child belongs to parent" checks in controllers.
-- Translatable attributes return the current-locale value under the attribute name plus every locale under `translations`: `'name' => $this->name, 'translations' => $this->getTranslations()`. For a plain `{en, ar}` JSON column, return the locale value and `'translations' => ['label' => $this->label]`.
+- Translatable attributes return only the value in the request's language (`Accept-Language`) under the attribute name: `'name' => $this->name`, with no `translations` key. For a plain `{en, ar}` JSON column, return `localized($this->label)`.
 - Nested resources and relations go at the end of the Resource array, after every scalar key.
 - A nested JSON payload (e.g. a field's `metadata`) gets its own Resource nested under its key — never spread into the parent with `...Arr::only(...)`. Option lists built in a controller also go through Resources, not `->map(fn () => [...])`.
 
