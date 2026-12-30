@@ -167,7 +167,7 @@ Modules don't all have to look the same inside. Each one uses the **lightest tie
 - **Dates** **(project)**: return dates as Laravel serializes them, ISO-8601 in UTC (see `AppServiceProvider::configureDates()`). The client formats them and converts them to the user's time zone. Never return a `format()` string.
 - **Enums:** return them through the shared enum Resource (`{value, label}`), never `->value` alone or a separate `*_label` field.
 - **Media:** files live in spatie/laravel-medialibrary (never a path column), on the disk named by `MEDIA_DISK`. Return them through the shared `MediaResource`, never a bare URL or a fallback image. Each media collection gets its own model relation (`HasImage::image()` for single images), eager-loaded and returned with `whenLoaded()`: `'image' => MediaResource::make($this->whenLoaded('image'))`.
-- **Translatable fields:** each field returns its value in the request's language (falling back to Arabic, and `null` when it has none), plus one `'translations' => $this->getTranslations()` key with every field in every locale.
+- **Translatable fields:** each field returns its value in the request's language (falling back to Arabic, and `null` when it has none). The app sends `Accept-Language` with every request; never return the other languages (no `translations` key).
 
 ## 10. Database
 

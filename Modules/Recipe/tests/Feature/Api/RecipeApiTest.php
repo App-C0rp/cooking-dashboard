@@ -47,8 +47,8 @@ it('lists recipe cards without steps', function (): void {
         ->assertJsonStructure(['data' => [[
             'id', 'title', 'description', 'cook_minutes', 'difficulty' => ['value', 'label'], 'cost_per_person',
             'is_featured', 'is_free', 'is_locked', 'has_video', 'published_at',
-            'translations', 'image', 'dish_type' => ['id', 'name', 'translations', 'image'],
-            'meals' => [['id', 'name', 'translations', 'image']], 'tags',
+            'image', 'dish_type' => ['id', 'name', 'image'],
+            'meals' => [['id', 'name', 'image']], 'tags',
         ]], 'meta'])
         ->assertJsonMissingPath('data.0.servings')
         ->assertJsonMissingPath('data.0.cost')
@@ -126,8 +126,7 @@ it('filters recipes by tag slug, as the chef picks do', function (): void {
     $this->getJson('api/v1/recipes?tags=lina')
         ->assertOk()
         ->assertJsonPath('data.*.id', [$matching->id])
-        ->assertJsonPath('data.0.tags.0.name', 'اختيارات الشيف')
-        ->assertJsonPath('data.0.tags.0.translations.name.ar', 'اختيارات الشيف');
+        ->assertJsonPath('data.0.tags.0.name', 'اختيارات الشيف');
 });
 
 it('lists each recipe once when it has any of the tags asked for', function (string $query): void {
@@ -333,7 +332,6 @@ it('shows a free recipe with its steps, video, per-person ingredients, dish type
         ->assertJsonPath('data.steps.0.text', 'Chop the tomatoes')
         ->assertJsonMissingPath('data.steps.0.tip')
         ->assertJsonPath('data.steps.0.timer_seconds', 60)
-        ->assertJsonPath('data.steps.0.translations.text.ar', 'قطّع الطماطم')
         ->assertJsonPath('data.ingredients.0.text', '2 tomatoes')
         ->assertJsonPath('data.ingredients.0.unit.value', Unit::Piece->value)
         ->assertJsonPath('data.ingredients.0.quantity', '2.00')
@@ -342,7 +340,7 @@ it('shows a free recipe with its steps, video, per-person ingredients, dish type
         ->assertJsonPath('data.dish_type.id', $recipe->dish_type_id)
         ->assertJsonCount(2, 'data.meals')
         ->assertJsonCount(1, 'data.tags')
-        ->assertJsonStructure(['data' => ['dish_type' => ['id', 'name', 'translations', 'image']]]);
+        ->assertJsonStructure(['data' => ['dish_type' => ['id', 'name', 'image']]]);
 });
 
 it('locks the steps and video of a paid recipe, keeping the video length', function (): void {
@@ -362,9 +360,34 @@ it('shows the recipe in Arabic when the app asks for an unsupported language', f
 
     $this->getJson("api/v1/recipes/{$recipe->id}", ['Accept-Language' => 'fr'])
         ->assertOk()
-        ->assertJsonPath('data.title', 'كشري')
-        ->assertJsonPath('data.translations.title.en', 'Koshari');
+        ->assertJsonPath('data.title', 'كشري');
 });
+
+it('returns each text once, in the language asked for', function (string $language, string $title, string $step, string $ingredient, string $dishType, string $meal, string $tag): void {
+    $recipe = Recipe::factory()->published()->free()
+        ->for(DishType::factory()->create(['name' => ['ar' => 'شوربة', 'en' => 'Soup']]))
+        ->hasAttached(Meal::factory()->state(['name' => ['ar' => 'فطار', 'en' => 'Iftar']]))
+        ->create([
+            'title' => ['ar' => 'شوربة عدس', 'en' => 'Lentil soup'],
+            'steps' => [['text' => ['ar' => 'اغسل العدس', 'en' => 'Wash the lentils'], 'timer_seconds' => null]],
+        ]);
+    $recipe->attachTag(Tag::create(['name' => ['ar' => 'شيف لينا', 'en' => 'Chef Lina'], 'slug' => 'lina']));
+    RecipeIngredient::factory()->for($recipe)->create(['text' => ['ar' => 'عدس', 'en' => 'Lentils']]);
+
+    $response = $this->getJson("api/v1/recipes/{$recipe->id}", ['Accept-Language' => $language])
+        ->assertOk()
+        ->assertJsonPath('data.title', $title)
+        ->assertJsonPath('data.steps.0.text', $step)
+        ->assertJsonPath('data.ingredients.0.text', $ingredient)
+        ->assertJsonPath('data.dish_type.name', $dishType)
+        ->assertJsonPath('data.meals.0.name', $meal)
+        ->assertJsonPath('data.tags.0.name', $tag);
+
+    expect($response->getContent())->not->toContain('translations');
+})->with([
+    'Arabic' => ['ar', 'شوربة عدس', 'اغسل العدس', 'عدس', 'شوربة', 'فطار', 'شيف لينا'],
+    'English' => ['en', 'Lentil soup', 'Wash the lentils', 'Lentils', 'Soup', 'Iftar', 'Chef Lina'],
+]);
 
 it('returns not found for a draft, deleted or missing recipe', function (int $recipeId): void {
     $this->getJson("api/v1/recipes/{$recipeId}")

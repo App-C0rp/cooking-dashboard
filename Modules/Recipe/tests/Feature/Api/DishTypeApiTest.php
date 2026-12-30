@@ -13,10 +13,9 @@ it('lists every dish type in the admin\'s order, with its name and image', funct
 
     $this->getJson('api/v1/dish-types', ['Accept-Language' => 'ar'])
         ->assertOk()
-        ->assertExactJsonStructure(['data' => ['*' => ['id', 'name', 'translations', 'image']]])
+        ->assertExactJsonStructure(['data' => ['*' => ['id', 'name', 'image']]])
         ->assertJsonPath('data.*.id', [$soups->id, $desserts->id])
         ->assertJsonPath('data.1.name', 'الحلويات')
-        ->assertJsonPath('data.1.translations.name.en', 'Desserts')
         ->assertJsonPath('data.0.image', null)
         ->assertJsonMissingPath('meta');
 

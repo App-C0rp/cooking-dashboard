@@ -23,7 +23,6 @@ class MealResource extends JsonResource
             'id' => $this->id,
             'slug' => $this->slug,
             'name' => $this->name,
-            'translations' => $this->getTranslations(),
             'image' => MediaResource::make($this->whenLoaded('image')),
         ];
     }
